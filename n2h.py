@@ -9,22 +9,22 @@ To use this module, ensure Hydra is installed:
     
 Run a script using Hydra with CLI overrides:
 
-    python n2huff.py config.param=value
+    python n2h.py config.param=value
 
 Note that you can profit from the tab completion feature of Hydra.
 To enable it, run the command suggested in the output of the following command:
 
-$ python n2huff.py --hydra-help
+$ python n2h.py --hydra-help
 
 Examples
 --------
 Change the config directory path and the config file name:
 
-$ python n2huff.py --config-name=config_user --config-path=config
+$ python n2h.py --config-name=config_user --config-path=config
 
 Change the hydra output directory:
 
-$ python n2huff.py hydra.run.dir=outputs/2025-11-07/15-16-56
+$ python n2h.py hydra.run.dir=outputs/2025-11-07/15-16-56
 """
 
 import hydra
@@ -53,6 +53,8 @@ def main(cfg) -> None:
     logger = logging.getLogger("n2huff")
     # logger.setLevel(cfg.log.n2huff)
     # logger.propagate = False
+    logger.info("-----------------------------------------------------------")
+    logger.info("Running n2huff...")
 
     # Print the configuration.
     logger.info(OmegaConf.to_yaml(cfg))
@@ -66,7 +68,7 @@ def main(cfg) -> None:
 
     
 
-    # Print a message indicating that the UFFs will be plotted.
+    # Print a message about the successful run.
     logger.info("n2huff run successfully.")
     logger.info("-----------------------------------------------------------")
 

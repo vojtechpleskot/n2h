@@ -71,8 +71,8 @@ pip install -e .
 ## Test run
 
 ```bash
-cd "/eos/user/${USER:0:1}/${USER}/uff/ufftools" # or whatever path you used for the n2huff package
-python n2huff.py --config-name config_test
+cd "/eos/user/${USER:0:1}/${USER}/uff/n2huff" # or whatever path you used for the n2huff package
+python n2h.py --config-name config_test
 ```
 **Note:** You might take config_test.yaml as a starting point for your own configuration file, see [Configuration](#configuration).
 
@@ -95,10 +95,10 @@ The only thing the user needs to provide are the NTuples.
 The `n2huff` package uses the [Hydra](https://hydra.cc/) library for configuration management.
 The configuration file is in YAML format.
 The default configuration file is `config/config.yaml`.
-You should create your own configuration file in the `config/` directory and pass it to the `n2huff.py` script using the `--config-name` option.
+You should create your own configuration file in the `config/` directory and pass it to the `n2h.py` script using the `--config-name` option.
 If you name your configuration file `config_user.yaml`, you can run the script like this:
 ```bash
-python n2huff.py --config-name config_user
+python n2h.py --config-name config_user
 ```
 **Note:** The `.yaml` extension is not needed in the command line.
 
@@ -122,7 +122,7 @@ test_file_name: "my_ntuple_name.root"
 ```
 Each parameter can also be overwritten in the command line, e.g.:
 ```bash
-python n2huff.py --config-name config_user test_file_name=another_name.root
+python n2h.py --config-name config_user test_file_name=another_name.root
 ```
 The priority of the configuration is as follows:
 1. Command line options (highest priority),
