@@ -32,6 +32,9 @@ from hydra.core.config_store import ConfigStore
 from omegaconf import OmegaConf
 from n2huff.configuration import Config
 import logging
+import uproot
+import vector
+
 
 # The singleton instance of the ConfigStore is necessary
 # for the structured configuration management.
@@ -61,10 +64,46 @@ def main(cfg) -> None:
 
     # Convert DictConfig to an object where nested attributes
     # become instances of your dataclasses.
-    cfg_uff = OmegaConf.to_object(cfg)
+    cfg_n2h = OmegaConf.to_object(cfg)
 
     # Get the output directory from the Hydra runtime configuration.
     output_dir = hydra.core.hydra_config.HydraConfig.get().runtime.output_dir
+
+
+
+
+
+
+    with uproot.open(cfg_n2h.test_file_name) as f:
+        # print the keys of the file
+        logger.info(f"Keys in the file {cfg_n2h.test_file_name}: {f.keys()}")
+        tree = f["NOMINAL"]
+        # print the branches of the tree
+        logger.info(f"Branches in the tree NOMINAL: {tree.keys()}")
+        # print the content of the h_metadata histogram
+        h_metadata = f["h_metadata"]
+        logger.info(f"Content of the h_metadata histogram: {h_metadata.values()}")
+        # print the bin labels of the h_metadata histogram
+        logger.info(f"Bin labels of the h_metadata histogram: {h_metadata.axis().labels()}")
+
+        # read a testing p4 variable
+        data = tree.arrays(variables, library = 'ak')
+        print(data[0]['tau_0_p4'])
+
+        arr = []
+        for var in variables:
+            if 'p4' in var:
+                # convert 4-vector components into vector objects
+                p4 = vector.zip({'x' : data[var]['fP']['fX'],
+                                    'y' : data[var]['fP']['fY'],
+                                    'z' : data[var]['fP']['fZ'],
+                                    't' : data[var]['fE']})
+                # convert x,y,z,t to pt, eta, phi, m
+                pt = p4.rho # transverse momentum
+                eta = p4.eta # pseudorapidity
+                phi = p4.phi # azimuthal angle
+                m = p4.tau # mass
+
 
     
 
