@@ -1,0 +1,21 @@
+[project]
+name = "n2huff"
+version = "0.1.0"
+description = "Preparation of histogram inputs to the UFF method."
+authors = [{ name = "Vojtech Pleskot", email = "vojtech.pleskot@cern.ch" }]
+license = { text = "MIT" }
+dependencies = [
+    "hist",
+    "hydra-core",
+    "numpy",
+    "omegaconf",
+    "pydantic",
+    "uproot",
+]
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
