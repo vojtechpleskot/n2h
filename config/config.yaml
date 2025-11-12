@@ -2,3 +2,9 @@ defaults:
   - base_config
   - _self_
 
+disc_var:
+  name     : "tau_seed_qg_score"
+  label    : "q/g tagger score"
+  low_edge : 0.0
+  high_edge: 1.0
+  nbins    : 100

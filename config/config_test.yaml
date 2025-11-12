@@ -1,3 +1,5 @@
 defaults:
   - config
   - _self_
+
+test_file_name: xTauFW_ssmutau_mc.root

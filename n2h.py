@@ -31,10 +31,12 @@ import hydra
 from hydra.core.config_store import ConfigStore
 from omegaconf import OmegaConf
 from n2huff.configuration import Config
+from custom.selection import wmunu
 import logging
 import uproot
 import vector
-
+import awkward as ak
+import time
 
 # The singleton instance of the ConfigStore is necessary
 # for the structured configuration management.
@@ -69,6 +71,8 @@ def main(cfg) -> None:
     # Get the output directory from the Hydra runtime configuration.
     output_dir = hydra.core.hydra_config.HydraConfig.get().runtime.output_dir
 
+    # To ease conversion to vector objects
+    vector.register_awkward()
 
 
 
@@ -77,32 +81,38 @@ def main(cfg) -> None:
     with uproot.open(cfg_n2h.test_file_name) as f:
         # print the keys of the file
         logger.info(f"Keys in the file {cfg_n2h.test_file_name}: {f.keys()}")
-        tree = f["NOMINAL"]
-        # print the branches of the tree
-        logger.info(f"Branches in the tree NOMINAL: {tree.keys()}")
+        ttree = f["NOMINAL"]
+        # print the branches of the ttree
+        logger.info(f"Branches in the ttree NOMINAL:")
+        for key in sorted(ttree.keys()):
+            logger.info(f"    {key}")
         # print the content of the h_metadata histogram
         h_metadata = f["h_metadata"]
         logger.info(f"Content of the h_metadata histogram: {h_metadata.values()}")
         # print the bin labels of the h_metadata histogram
         logger.info(f"Bin labels of the h_metadata histogram: {h_metadata.axis().labels()}")
 
-        # read a testing p4 variable
-        data = tree.arrays(variables, library = 'ak')
-        print(data[0]['tau_0_p4'])
+        # Variable to be read from the ttree
+        variables = [cfg_n2h.disc_var.name]
 
-        arr = []
-        for var in variables:
-            if 'p4' in var:
-                # convert 4-vector components into vector objects
-                p4 = vector.zip({'x' : data[var]['fP']['fX'],
-                                    'y' : data[var]['fP']['fY'],
-                                    'z' : data[var]['fP']['fZ'],
-                                    't' : data[var]['fE']})
-                # convert x,y,z,t to pt, eta, phi, m
-                pt = p4.rho # transverse momentum
-                eta = p4.eta # pseudorapidity
-                phi = p4.phi # azimuthal angle
-                m = p4.tau # mass
+        # set timer here
+        start_time = time.time()
+        akarr = ttree.arrays(variables, library = 'ak')
+        end_time = time.time()
+        print(f"Time taken to read arrays: {end_time - start_time} seconds")
+
+        # Call the cut function wmunu.
+        mask = wmunu(ttree, akarr)
+
+
+
+        print(akarr)
+        print(akarr["tau_p4"])
+        print("len(akarr):", len(akarr))
+        print("len(akarr[mask]):", len(akarr[mask]))
+        print("len(akarr[mask]['tau_p4']):", len(akarr[mask]['tau_p4']))
+        print("len(akarr['tau_p4'][mask])", len(akarr["tau_p4"][mask]))
+
 
 
     
