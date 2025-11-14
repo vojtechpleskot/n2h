@@ -8,3 +8,8 @@ disc_var:
   low_edge : 0.0
   high_edge: 1.0
   nbins    : 100
+
+selection_function: wmunu
+weight_function: wmunu
+xs_weight_function: xs_weight
+lumi: 1.0

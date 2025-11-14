@@ -5,13 +5,12 @@ description = "Preparation of histogram inputs to the UFF method."
 authors = [{ name = "Vojtech Pleskot", email = "vojtech.pleskot@cern.ch" }]
 license = { text = "MIT" }
 dependencies = [
-    "hist",
     "hydra-core",
-    "numpy",
     "omegaconf",
-    "pydantic",
     "uproot",
+    "awkward",
     "vector",
+    "hist",
 ]
 
 [build-system]

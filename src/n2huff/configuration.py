@@ -53,5 +53,9 @@ class Config:
 
     test_file_name         : Optional[str] = field(default = "xTauFW_ssmutau_mc.root")
     disc_var               : DiscVarConfig = field(default_factory = DiscVarConfig)
+    selection_function     : Optional[str] = field(default = "")
+    weight_function        : Optional[str] = field(default = "")
+    xs_weight_function     : Optional[str] = field(default = "")
+    lumi                   : float         = field(default = 1.)
 
     

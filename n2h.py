@@ -31,12 +31,14 @@ import hydra
 from hydra.core.config_store import ConfigStore
 from omegaconf import OmegaConf
 from n2huff.configuration import Config
-from custom.selection import wmunu
+import custom.selection
+import custom.weights
 import logging
 import uproot
 import vector
 import awkward as ak
 import time
+import hist
 
 # The singleton instance of the ConfigStore is necessary
 # for the structured configuration management.
@@ -88,10 +90,11 @@ def main(cfg) -> None:
             logger.info(f"    {key}")
         # print the content of the h_metadata histogram
         h_metadata = f["h_metadata"]
-        logger.info(f"Content of the h_metadata histogram: {h_metadata.values()}")
-        # print the bin labels of the h_metadata histogram
-        logger.info(f"Bin labels of the h_metadata histogram: {h_metadata.axis().labels()}")
+        logger.info(f"Content of the h_metadata histogram:")
+        for value, label in zip(h_metadata.values(), h_metadata.axis().labels()):
+            logger.info(f"    {label}: {value}")
 
+        print("sum of weights before skimming:", h_metadata.values()[7])
         # Variable to be read from the ttree
         variables = [cfg_n2h.disc_var.name]
 
@@ -101,10 +104,27 @@ def main(cfg) -> None:
         end_time = time.time()
         print(f"Time taken to read arrays: {end_time - start_time} seconds")
 
-        # Call the cut function wmunu.
-        mask = wmunu(ttree, akarr)
+        # Retrieve and call the selection function from custom.selection module
+        mask = getattr(custom.selection, cfg_n2h.selection_function)(ttree, akarr)
 
+        # Retrieve and call the weight function from custom.weights module
+        weight = getattr(custom.weights, cfg_n2h.weight_function)(ttree, akarr)
 
+        # Retrieve and call the xs_weight function from custom.weights module
+        xs_weight = getattr(custom.weights, cfg_n2h.xs_weight_function)(ttree, akarr)
+        xs_weight = xs_weight / h_metadata.values()[7] * cfg_n2h.lumi  # normalize by sum of weights
+        print(xs_weight)
+
+        # Calculate total weight
+        total_weight = weight * xs_weight
+
+        # Apply the selection mask to the total weight and fill a histogram
+        selected_weights = total_weight[mask]
+
+        pt = akarr["tau_p4"].pt[mask]
+
+        h = hist.Hist(hist.axis.Regular(12, 0, 120, label="pT [GeV]")).fill(pt, weight=selected_weights)
+        print(h)
 
         print(akarr)
         print(akarr["tau_p4"])
