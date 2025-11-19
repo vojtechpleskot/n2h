@@ -31,14 +31,12 @@ import hydra
 from hydra.core.config_store import ConfigStore
 from omegaconf import OmegaConf
 from n2huff.configuration import Config
-import custom.selection
-import custom.weights
+import n2huff.submit
 import logging
-import uproot
-import vector
-import awkward as ak
-import time
-import hist
+import importlib
+import os
+import n2huff.utils
+import shutil
 
 # The singleton instance of the ConfigStore is necessary
 # for the structured configuration management.
@@ -68,70 +66,94 @@ def main(cfg) -> None:
 
     # Convert DictConfig to an object where nested attributes
     # become instances of your dataclasses.
-    cfg_n2h = OmegaConf.to_object(cfg)
+    cfg = OmegaConf.to_object(cfg)
 
     # Get the output directory from the Hydra runtime configuration.
     output_dir = hydra.core.hydra_config.HydraConfig.get().runtime.output_dir
 
-    # To ease conversion to vector objects
-    vector.register_awkward()
+
+    # run_dir is a directory to which each job will write its outputs when running.
+    # Each job will create a subdirectory in the run_dir with its own name.
+    # If cfg.general.run_dir is an empty string, set run_dir to the output_dir.
+    # If it is not empty, set run_dir to the value of cfg.general.run_dir.
+    # In this case, it will be copied to the output_dir at the end of the run.
+    if cfg.general.run_dir:
+        run_dir = cfg.general.run_dir
+    else:
+        run_dir = output_dir
+
+    # Import the datasets module specified in the configuration.
+    ds = importlib.import_module(cfg.datasets.module)
+    files = {
+        'data': ds.get_files(ds.main_dir, ds.data),
+        'mc': ds.get_files(ds.main_dir, ds.mc),
+    }
+
+    # For each job, prepare the job dictionary and store it in a list.
+    jobs = []
+
+    for i, data_type in enumerate(sorted(files.keys())):
+        for j, dataset in enumerate(sorted(files[data_type].keys())):
+
+            logger.info(f"Preparing jobs for dataset {dataset} ({data_type}, {len(files[data_type][dataset])} files)...")
+            for k, file in enumerate(sorted(files[data_type][dataset])):
+
+                # Check the file size.
+                file_size = os.path.getsize(file)
+                n_parts = 1 + file_size // n2huff.utils.str2size(cfg.general.max_size)
+
+                for part in range(n_parts):
+
+                    job_name = f"n2h{i}_{j}_{k}_{part}"
+                    job = {
+                        'job_name': job_name,
+                        'job_dir': f"{run_dir}/{data_type}_{dataset.replace('/', '_')}_{file.split('/')[-1]}_part{part}",
+                        'target_dir': output_dir,
+                        'is_data': data_type == 'data',
+                        'copy_output_on_exit': cfg.general.copy_output_on_exit,
+                        'main_dir': ds.main_dir,
+                        'dataset': dataset,
+                        'file': file,
+                        'part': part,
+                        'n_parts': n_parts,
+                        'analysis_cfg': cfg.analysis,
+                        'disc_var_cfg': cfg.disc_var,
+                    }
+
+                    # Erase the job directory if it already exists and the deletion is requested.
+                    if cfg.general.erase_existing and os.path.exists(job['job_dir']):
+                        shutil.rmtree(job['job_dir'])
+
+                    # Create the job_dir directory.
+                    os.makedirs(job['job_dir'], exist_ok = True)
+
+                    # Skip the job if the output file already exists in the job directory.
+                    output_file = f"{job['job_dir']}/histograms.pkl"
+                    if os.path.exists(output_file):
+                        logger.info(f"Output file {output_file} already exists. Skipping job {job_name}.")
+                    else:
+                        logger.info(f"Prepared job {job_name} for submission.")
+                        jobs.append(job)
+
+    # Submit the jobs.
+    if jobs:
+        logger.info(f"Prepared {len(jobs)} jobs for submission. Submitting them now...")
+        # The submission function must have the same name as the scheduler specified in the configuration.
+        f = getattr(n2huff.submit, cfg.submit.scheduler)
+        f(cfg = getattr(cfg.submit, cfg.submit.scheduler), jobs = jobs)
 
 
 
 
 
-    with uproot.open(cfg_n2h.test_file_name) as f:
-        # print the keys of the file
-        logger.info(f"Keys in the file {cfg_n2h.test_file_name}: {f.keys()}")
-        ttree = f["NOMINAL"]
-        # print the branches of the ttree
-        logger.info(f"Branches in the ttree NOMINAL:")
-        for key in sorted(ttree.keys()):
-            logger.info(f"    {key}")
-        # print the content of the h_metadata histogram
-        h_metadata = f["h_metadata"]
-        logger.info(f"Content of the h_metadata histogram:")
-        for value, label in zip(h_metadata.values(), h_metadata.axis().labels()):
-            logger.info(f"    {label}: {value}")
 
-        print("sum of weights before skimming:", h_metadata.values()[7])
-        # Variable to be read from the ttree
-        variables = [cfg_n2h.disc_var.name]
 
-        # set timer here
-        start_time = time.time()
-        akarr = ttree.arrays(variables, library = 'ak')
-        end_time = time.time()
-        print(f"Time taken to read arrays: {end_time - start_time} seconds")
 
-        # Retrieve and call the selection function from custom.selection module
-        mask = getattr(custom.selection, cfg_n2h.selection_function)(ttree, akarr)
 
-        # Retrieve and call the weight function from custom.weights module
-        weight = getattr(custom.weights, cfg_n2h.weight_function)(ttree, akarr)
 
-        # Retrieve and call the xs_weight function from custom.weights module
-        xs_weight = getattr(custom.weights, cfg_n2h.xs_weight_function)(ttree, akarr)
-        xs_weight = xs_weight / h_metadata.values()[7] * cfg_n2h.lumi  # normalize by sum of weights
-        print(xs_weight)
 
-        # Calculate total weight
-        total_weight = weight * xs_weight
 
-        # Apply the selection mask to the total weight and fill a histogram
-        selected_weights = total_weight[mask]
 
-        pt = akarr["tau_p4"].pt[mask]
-
-        h = hist.Hist(hist.axis.Regular(12, 0, 120, label="pT [GeV]")).fill(pt, weight=selected_weights)
-        print(h)
-
-        print(akarr)
-        print(akarr["tau_p4"])
-        print("len(akarr):", len(akarr))
-        print("len(akarr[mask]):", len(akarr[mask]))
-        print("len(akarr[mask]['tau_p4']):", len(akarr[mask]['tau_p4']))
-        print("len(akarr['tau_p4'][mask])", len(akarr["tau_p4"][mask]))
 
 
 

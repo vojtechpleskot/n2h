@@ -1,0 +1,6 @@
+__pycache__/
+src/custom/__pycache__/
+src/n2huff/__pycache__/
+src/n2huff.egg-info/
+outputs/
+venv/

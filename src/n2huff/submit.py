@@ -1,0 +1,181 @@
+import shutil
+import n2huff
+import n2huff.job
+import concurrent.futures
+import pickle
+from typing import Dict, Any, List
+import os
+
+def local(cfg: n2huff.configuration.SchedulerConfig, jobs: List[Dict[str, Any]]):
+    """
+    Submit the fit jobs in parallel on the local machine.
+
+    Parameters
+    ----------
+    cfg : SchedulerConfig
+        The configuration object containing the submission settings.
+    jobs : List[Dict[str, Any]]
+        The list of jobs to be submitted, where each job is a dictionary containing all necessary settings.
+
+    Returns
+    -------
+    ret : None
+        All output of each job is saved to the output directory defined in the configuration.
+    """
+
+    results = []
+    with concurrent.futures.ProcessPoolExecutor(max_workers = cfg.max_jobs) as executor:
+        futures = [executor.submit(n2huff.job.run_job, **job) for job in jobs]
+        results = []
+        for future in futures:
+            try:
+                results.append(future.result())
+            except Exception as exc:
+                results.append(None)
+                print(f"Job generated an exception: {exc}")
+
+    # Return.
+    return
+
+def slurm(cfg: n2huff.configuration.SchedulerConfig, jobs: List[Dict[str, Any]]):
+    """
+    Submit the fit jobs to a SLURM scheduler.
+
+    Parameters
+    ----------
+    cfg : SchedulerConfig
+        The configuration object containing the submission settings.
+    jobs : List[Dict[str, Any]]
+        The list of jobs to be submitted, where each job is a dictionary containing all necessary settings.
+
+    Returns
+    -------
+    ret : None
+        All output of each job is saved to the output directory defined in the configuration.
+    """
+
+    for job in jobs:
+
+        # Pickle the job configuration.
+        job_file_name = f"{job['job_dir']}/job.pkl"
+        with open(job_file_name, "wb") as f:
+            pickle.dump(job, f)
+
+        # Prepare the job submission bash script.
+        bash_script_name = f"{job['job_dir']}/job.sh"
+        with open(bash_script_name, "w") as f:
+            f.write("#!/bin/bash\n")
+            f.write(f"#SBATCH --partition={cfg.partition}\n")
+            f.write(f"#SBATCH --job-name={job['job_name']}\n")
+            f.write(f"#SBATCH --output={job['job_dir']}/slurm-%j.out\n")
+            f.write(f"#SBATCH --error={job['job_dir']}/slurm-%j.err\n")
+            f.write(f"#SBATCH --ntasks={cfg.ntasks}\n")
+            f.write(f"#SBATCH --cpus-per-task={cfg.cpus_per_task}\n")
+            f.write(f"#SBATCH --time={cfg.time}\n")
+            f.write(f"cd {os.getcwd()}\n")
+            f.write("source venv/bin/activate\n")
+            f.write(f"cd {job['job_dir']}\n")
+            f.write(f"python job.py\n")
+
+        # Prepare the job submission python script.
+        # It retrieves the job configuration from the pickled file and runs the run_job function.
+        # This script is executed by the bash script.
+        python_script_name = f"{job['job_dir']}/job.py"
+        with open(python_script_name, "w") as f:
+            f.write("import pickle\n")
+            f.write("import n2huff.job\n")
+            f.write(f"with open('{job_file_name}', 'rb') as f:\n")
+            f.write("    job = pickle.load(f)\n")
+            f.write("n2huff.job.run_job(**job)\n")
+
+        # Run the slurm job submission command.
+        os.system(f"{cfg.command} {bash_script_name}")
+
+    # Exit the program execution and tell the user to rerun after the jobs are finished.
+    raise SystemExit(
+        "All jobs have been submitted to the SLURM scheduler. "
+        "Please wait for the jobs to finish and then rerun the script to collect the results."
+        "Rerun with the same configuration and add the option hydra.run.dir=outputs/YYYY-MM-DD/HH-MM-SS/"
+    )
+
+    # Return.
+    return
+
+def htcondor(cfg: n2huff.configuration.SchedulerConfig, jobs: List[Dict[str, Any]]):
+    """
+    Submit the fit jobs to a HTCondor scheduler.
+
+    Parameters
+    ----------
+    cfg : SchedulerConfig
+        The configuration object containing the submission settings.
+    jobs : List[Dict[str, Any]]
+        The list of jobs to be submitted, where each job is a dictionary containing all necessary settings.
+
+    Returns
+    -------
+    ret : None
+        All output of each job is saved to the output directory defined in the configuration.
+    """
+
+
+    for job in jobs:
+
+        # Pickle the job configuration.
+        job_file_name = f"{job['job_dir']}/job.pkl"
+        with open(job_file_name, "wb") as f:
+            pickle.dump(job, f)
+
+        # Prepare the job submission bash script.
+        bash_script_name = f"{job['job_dir']}/job.sh"
+        with open(bash_script_name, "w") as f:
+            f.write("#!/bin/bash\n")
+            f.write(f"cd {os.getcwd()}\n")
+            f.write("source venv/bin/activate\n")
+            f.write(f"cd {job['job_dir']}\n")
+            f.write(f"python {job['job_dir']}/job.py\n")
+
+        # Prepare the job submission python script.
+        # It retrieves the job configuration from the pickled file and runs the run_job function.
+        # This script is executed by the bash script.
+        python_script_name = f"{job['job_dir']}/job.py"
+        with open(python_script_name, "w") as f:
+            f.write("import pickle\n")
+            f.write("import n2huff.job\n")
+            f.write(f"with open('{job_file_name}', 'rb') as f:\n")
+            f.write("    job = pickle.load(f)\n")
+            f.write("n2huff.job.run_job(**job)\n")
+
+        # Create a submission file "job.sub"
+        sub_file_name = f"{job['job_dir']}/job.sub"
+        rel_dir_name = os.path.relpath(bash_script_name, start=os.getcwd())
+        with open(sub_file_name, "w") as f:
+            f.write(f"executable = {rel_dir_name}\n")
+            f.write(f"universe = {cfg.universe}\n")
+            f.write(f"should_transfer_files = {cfg.should_transfer_files}\n")
+            f.write(f"when_to_transfer_output = {cfg.when_to_transfer_output}\n")
+            f.write(f"error = {rel_dir_name}/job.err\n")
+            f.write(f"output = {rel_dir_name}/job.out\n")
+            f.write(f"log = {rel_dir_name}/job.log\n")
+            f.write(f"request_cpus = {cfg.request_cpus}\n")
+            f.write(f"request_memory = {cfg.request_memory}\n")
+            f.write(f"queue\n")
+            f.write(f"+JobFlavour = \"{cfg.job_flavour}\"\n")
+
+
+
+
+        # Run the HTCondor job submission command.
+        os.system(f"condor_submit {sub_file_name}")
+
+    # Exit the program execution and tell the user to rerun after the jobs are finished.
+    raise SystemExit(
+        "All jobs have been submitted to the HTCondor scheduler. "
+        "Please wait for the jobs to finish and then rerun the script to collect the results."
+        "Rerun with the same configuration and add the option hydra.run.dir=outputs/YYYY-MM-DD/HH-MM-SS/"
+    )
+
+
+    # Return.
+    return
+

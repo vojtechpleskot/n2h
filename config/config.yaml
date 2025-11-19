@@ -2,6 +2,23 @@ defaults:
   - base_config
   - _self_
 
+test_file_name: "xTauFW_ssmutau_mc.root"
+
+general:
+  name                 : "n2h"
+  run_dir              : ""
+  erase_existing       : false
+  copy_output_on_exit  : false
+  max_size             : "1M"
+
+analysis:
+  selection_module     : custom.selection
+  selection_function   : wmunu
+  weight_module        : custom.weights
+  weight_function      : wmunu
+  xs_weight_function   : xs_weight
+  lumi                 : 1.0
+
 disc_var:
   name     : "tau_seed_qg_score"
   label    : "q/g tagger score"
@@ -9,7 +26,25 @@ disc_var:
   high_edge: 1.0
   nbins    : 100
 
-selection_function: wmunu
-weight_function: wmunu
-xs_weight_function: xs_weight
-lumi: 1.0
+datasets:
+  module : "custom.datasets_test"
+
+submit:
+  scheduler: "slurm"
+  local:
+    max_jobs: 1
+  slurm:
+    command: "sbatch"
+    partition: "ucjf"
+    ntasks: 1
+    cpus_per_task: 1
+    mem: "2G"
+    time: "01:00:00"
+  htcondor:
+    universe: "vanilla"
+    should_transfer_files: "YES"
+    when_to_transfer_output: "ON_EXIT"
+    request_cpus: 1
+    request_memory: "2G"
+    job_flavour: "espresso"
+

@@ -1,11 +1,15 @@
 import awkward as ak
 from n2huff.utils import read_vector, read
 
-def wmunu(ttree, akarr):
+def wmunu(ttree, akarr, is_data):
 
     # Start with all event weights set to 1.0
     weight = ak.Array([1.0] * len(akarr))
 
+    # Return weight of 1.0 for data
+    if is_data:
+        return weight
+    
     # Apply the MC event weight
     read(ttree, akarr, "weight_mc")
     weight = weight * akarr["weight_mc"]
@@ -16,10 +20,14 @@ def wmunu(ttree, akarr):
 
     return weight
 
-def xs_weight(ttree, akarr):
+def xs_weight(ttree, akarr, is_data):
 
     # Start with all event weights set to 1.0
     weight = ak.Array([1.0] * len(akarr))
+
+    # Return weight of 1.0 for data
+    if is_data:
+        return weight
 
     # Apply the cross-section weight
     read(ttree, akarr, "AMI_cross_section")
