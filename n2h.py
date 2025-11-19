@@ -37,6 +37,7 @@ import importlib
 import os
 import n2huff.utils
 import shutil
+import pickle
 
 # The singleton instance of the ConfigStore is necessary
 # for the structured configuration management.
@@ -91,6 +92,7 @@ def main(cfg) -> None:
 
     # For each job, prepare the job dictionary and store it in a list.
     jobs = []
+    output_files = {data_type : [] for data_type in files.keys()}
 
     for i, data_type in enumerate(sorted(files.keys())):
         for j, dataset in enumerate(sorted(files[data_type].keys())):
@@ -131,6 +133,7 @@ def main(cfg) -> None:
                     output_file = f"{job['job_dir']}/histograms.pkl"
                     if os.path.exists(output_file):
                         logger.info(f"Output file {output_file} already exists. Skipping job {job_name}.")
+                        output_files[data_type].append(output_file)
                     else:
                         logger.info(f"Prepared job {job_name} for submission.")
                         jobs.append(job)
@@ -147,7 +150,32 @@ def main(cfg) -> None:
 
 
 
+    # Merge histograms from all jobs.
+    merged_histograms = {}
+    
+    # Do the merging separately for data and mc.
+    for data_type in output_files:
 
+        # For each job of the given data type, load the histograms and merge them.
+        for file in output_files[data_type]:
+
+            # Open the histograms pickle file.
+            with open(file, "rb") as f:
+                d = pickle.load(f)
+
+                # Merge the histograms.
+                if not data_type in merged_histograms:
+                    merged_histograms[data_type] = {}
+                    for name, histo in d.items():
+                        merged_histograms[data_type][name] = histo.copy()
+                else:
+                    for name, histo in d.items():
+                        merged_histograms[data_type][name] += histo
+        
+    # Save the merged histograms to the output directory.
+    output_file = f"{output_dir}/merged_histograms.pkl"
+    with open(output_file, "wb") as f:
+        pickle.dump(merged_histograms, f)
 
 
 

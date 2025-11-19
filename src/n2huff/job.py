@@ -4,9 +4,9 @@ import os
 import shutil
 import uproot
 import hist
-import awkward as ak
 import importlib
 import time
+import pickle
 
 def run_job(
         job_name: str,
@@ -98,8 +98,14 @@ def run_job(
 
         pt = akarr["tau_p4"].pt[mask]
 
-        h = hist.Hist(hist.axis.Regular(12, 0, 120, label="pT [GeV]")).fill(pt, weight=selected_weights)
+        h = hist.Hist(hist.axis.Regular(12, 0, 120, label="pT [GeV]"), storage = hist.storage.Weight()).fill(pt, weight = selected_weights)
         logger.info(h)
+        d = {
+            "histogram": h,
+        }
+
+        with open(os.path.join(job_dir, "histograms.pkl"), "wb") as f:
+            pickle.dump(d, f)
 
         logger.info(akarr)
         logger.info(akarr["tau_p4"])
