@@ -10,6 +10,7 @@ general:
   erase_existing       : false
   copy_output_on_exit  : false
   max_size             : "1M"
+  lumi                 : 1.
 
 analysis:
   selection_module     : custom.selection
@@ -17,7 +18,6 @@ analysis:
   weight_module        : custom.weights
   weight_function      : wmunu
   xs_weight_function   : xs_weight
-  lumi                 : 1.0
 
 disc_var:
   name     : "tau_seed_qg_score"
@@ -28,6 +28,8 @@ disc_var:
 
 datasets:
   module : "custom.datasets_test"
+  nominal_ttree : "NOMINAL"
+  xs_weight_function : ""
 
 submit:
   scheduler: "slurm"

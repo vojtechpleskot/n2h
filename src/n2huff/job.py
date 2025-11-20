@@ -19,6 +19,7 @@ def run_job(
         file: str,
         part: int,
         n_parts: int,
+        ttree_name: str,
         analysis_cfg: n2huff.configuration.AnalysisConfig,
         disc_var_cfg: n2huff.configuration.DiscVarConfig,
         ) -> None:
@@ -42,9 +43,10 @@ def run_job(
 
     # Create the job logger.
     logger = n2huff.utils.create_logger(job_name, outdir = job_dir)
-    logger.info("Beginning of the run_job function...")
+    logger.info("Beginning of the run_job function")
 
     # Import the selection and weight modules.
+    logger.info("Importing selection and weight modules")
     selection_module = importlib.import_module(analysis_cfg.selection_module)
     weight_module = importlib.import_module(analysis_cfg.weight_module)
 
@@ -54,21 +56,18 @@ def run_job(
 
 
     # Open the input ROOT file using uproot.
+    logger.info(f"Opening input file: {file}")
     with uproot.open(file) as f:
+
         # print the keys of the file
         logger.info(f"Keys in the file {file}: {f.keys()}")
-        ttree = f["NOMINAL"]
+        ttree = f[ttree_name]
+
         # print the branches of the ttree
-        logger.info(f"Branches in the ttree NOMINAL:")
+        logger.info(f"Branches in the ttree {ttree_name}:")
         for key in sorted(ttree.keys()):
             logger.info(f"    {key}")
-        # print the content of the h_metadata histogram
-        h_metadata = f["h_metadata"]
-        logger.info(f"Content of the h_metadata histogram:")
-        for value, label in zip(h_metadata.values(), h_metadata.axis().labels()):
-            logger.info(f"    {label}: {value}")
-
-        logger.info("sum of weights before skimming:", h_metadata.values()[7])
+        
         # Variable to be read from the ttree
         variables = [disc_var_cfg.name]
 
@@ -85,16 +84,13 @@ def run_job(
         weight = getattr(weight_module, analysis_cfg.weight_function)(ttree, akarr, is_data)
 
         # Retrieve and call the xs_weight function from custom.weights module
-        xs_weight = getattr(weight_module, analysis_cfg.xs_weight_function)(ttree, akarr, is_data)
         if not is_data:
-            xs_weight = xs_weight / h_metadata.values()[7] * analysis_cfg.lumi  # normalize by sum of weights
-        logger.info(xs_weight)
-
-        # Calculate total weight
-        total_weight = weight * xs_weight
+            xs_weight_function = getattr(weight_module, analysis_cfg.xs_weight_function, None)
+            if xs_weight_function:
+                weight = weight * xs_weight_function(ttree, akarr, is_data)
 
         # Apply the selection mask to the total weight and fill a histogram
-        selected_weights = total_weight[mask]
+        selected_weights = weight[mask]
 
         pt = akarr["tau_p4"].pt[mask]
 

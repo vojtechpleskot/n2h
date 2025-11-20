@@ -47,6 +47,7 @@ class GeneralConfig:
     erase_existing         : bool          = field(default = False)
     copy_output_on_exit    : bool          = field(default = False)
     max_size               : str           = field(default = "1G")
+    lumi                   : float         = field(default = 1.)
 
 @dataclass
 class AnalysisConfig:
@@ -68,13 +69,13 @@ class AnalysisConfig:
     xs_weight_function : str
         The name of the cross-section weight function to be used for event weighting.
         The function must be defined in the weight_module.
+        Set it to an empty string if the cross-section weight is to be applied after the histogram merging!
     """
     selection_module       : str   = field(default = "")
     selection_function     : str   = field(default = "")
     weight_module          : str   = field(default = "")
     weight_function        : str   = field(default = "")
     xs_weight_function     : str   = field(default = "")
-    lumi                   : float = field(default = 1.)
 
 
 @dataclass
@@ -122,9 +123,19 @@ class DatasetsConfig:
           - Function `get_files(main_dir: str, ds_list: List[str]) -> Dict[str, List[str]]`
             that takes the main directory and a list of dataset folder names,
             and returns a dictionary mapping each dataset folder name to a list of file paths.
+          - Function `get_sum_of_weights_before_skimming(file: str) -> float`
+            that returns the sum of weights before skimming for a given ROOT file.
+    nominal_ttree: str
+        The name of the nominal TTree in the ROOT files.
+    xs_weight_function: str
+        The name of the cross-section weight function to be used for MC datasets.
+        The function must be defined in the module specified by `module`.
+        Set it to an empty string if the cross-section weight is to be applied per event in each job!
     """
 
-    module     : str          = field(default = "custom.datasets")
+    module             : str       = field(default = "custom.datasets")
+    nominal_ttree      : str       = field(default = "NOMINAL")
+    xs_weight_function : str       = field(default = "")
 
 @dataclass
 class SchedulerConfig:

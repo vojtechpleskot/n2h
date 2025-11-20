@@ -38,6 +38,11 @@ import os
 import n2huff.utils
 import shutil
 import pickle
+from collections import defaultdict
+
+# Function needed to pickle defaultdict merged_histograms.
+def create_dd_of_dict():
+    return defaultdict(dict)
 
 # The singleton instance of the ConfigStore is necessary
 # for the structured configuration management.
@@ -85,20 +90,49 @@ def main(cfg) -> None:
 
     # Import the datasets module specified in the configuration.
     ds = importlib.import_module(cfg.datasets.module)
-    files = {
+
+    # Note: input_files is a dictionary of the form:
+    # {
+    #     'data': {
+    #         'dataset1': [file1, file2, ...],
+    #         'dataset2': [file1, file2, ...],
+    #         ...
+    #     },
+    #     'mc': {
+    #         'dataset1': [file1, file2, ...],
+    #         'dataset2': [file1, file2, ...],
+    #         ...
+    #     }
+    # }
+    input_files = {
         'data': ds.get_files(ds.main_dir, ds.data),
         'mc': ds.get_files(ds.main_dir, ds.mc),
     }
 
     # For each job, prepare the job dictionary and store it in a list.
     jobs = []
-    output_files = {data_type : [] for data_type in files.keys()}
 
-    for i, data_type in enumerate(sorted(files.keys())):
-        for j, dataset in enumerate(sorted(files[data_type].keys())):
+    # output_files has a similar structure as input_files, but has one more level:
+    # {
+    #     'data': {
+    #         'dataset1': {
+    #             'file1': [],
+    #             'file2': [],
+    #             ...
+    #         },
+    #         ...
+    #     },
+    #     ...
+    # }
+    # The reason for this complicated structure is the proper handling of
+    # sum of weights before skimming for each input file and dataset.
+    output_files = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
 
-            logger.info(f"Preparing jobs for dataset {dataset} ({data_type}, {len(files[data_type][dataset])} files)...")
-            for k, file in enumerate(sorted(files[data_type][dataset])):
+    for i, data_type in enumerate(sorted(input_files.keys())):
+        for j, dataset in enumerate(sorted(input_files[data_type].keys())):
+
+            logger.info(f"Preparing jobs for dataset {dataset} ({data_type}, {len(input_files[data_type][dataset])} files)...")
+            for k, file in enumerate(sorted(input_files[data_type][dataset])):
 
                 # Check the file size.
                 file_size = os.path.getsize(file)
@@ -118,6 +152,7 @@ def main(cfg) -> None:
                         'file': file,
                         'part': part,
                         'n_parts': n_parts,
+                        'ttree_name': cfg.datasets.nominal_ttree,
                         'analysis_cfg': cfg.analysis,
                         'disc_var_cfg': cfg.disc_var,
                     }
@@ -133,7 +168,7 @@ def main(cfg) -> None:
                     output_file = f"{job['job_dir']}/histograms.pkl"
                     if os.path.exists(output_file):
                         logger.info(f"Output file {output_file} already exists. Skipping job {job_name}.")
-                        output_files[data_type].append(output_file)
+                        output_files[data_type][dataset][file].append(output_file)
                     else:
                         logger.info(f"Prepared job {job_name} for submission.")
                         jobs.append(job)
@@ -149,28 +184,67 @@ def main(cfg) -> None:
 
 
 
-
     # Merge histograms from all jobs.
-    merged_histograms = {}
+    # Keep the merged histograms in a dictionary of the form:
+    # {
+    #     'data': {
+    #         'dataset1': {
+    #             'histogram1': histo,
+    #             'histogram2': histo,
+    #             ...
+    #         },
+    #         ...
+    #     },
+    #     ...
+    # }
+    merged_histograms = defaultdict(create_dd_of_dict)
+
+    # Import the get_sum_of_weights_before_skimming function from the datasets module.
+    get_sum_of_weights_before_skimming = getattr(ds, 'get_sum_of_weights_before_skimming', None)
+    if get_sum_of_weights_before_skimming is None:
+        logger.warning("The function get_sum_of_weights_before_skimming is not defined in the datasets module.")
     
-    # Do the merging separately for data and mc.
+    # Do the merging separately for data and mc...
     for data_type in output_files:
 
-        # For each job of the given data type, load the histograms and merge them.
-        for file in output_files[data_type]:
+        # ...and for each dataset...
+        for dataset in output_files[data_type]:
 
-            # Open the histograms pickle file.
-            with open(file, "rb") as f:
-                d = pickle.load(f)
+            # The sum of weights before skimming for the dataset.
+            sum_of_weights_before_skimming = 0.
 
-                # Merge the histograms.
-                if not data_type in merged_histograms:
-                    merged_histograms[data_type] = {}
-                    for name, histo in d.items():
-                        merged_histograms[data_type][name] = histo.copy()
-                else:
-                    for name, histo in d.items():
-                        merged_histograms[data_type][name] += histo
+            # ...and for each input file...
+            for input_file in output_files[data_type][dataset]:
+
+                # Retrieve the sum of weights before skimming for the input file.
+                sum_of_weights_before_skimming += get_sum_of_weights_before_skimming(input_file)
+
+                # ...and for each output histogram file corresponding to the input file.
+                for output_file in output_files[data_type][dataset][input_file]:
+
+                    # Open the histograms pickle file.
+                    with open(output_file, "rb") as f:
+                        d = pickle.load(f)
+
+                        # Merge the histograms.
+                        if not merged_histograms[data_type][dataset]:
+                            merged_histograms[data_type][dataset] = d
+                        else:
+                            for name, histo in d.items():
+                                merged_histograms[data_type][dataset][name] += histo
+
+            # Normalize the merged histograms corresponding to the dataset by the sum of weights before skimming.
+            # Multiply it by the XS * k-factor * filter efficiency if requested.
+            if data_type != 'data':
+                for name, histo in merged_histograms[data_type][dataset].items():
+                    xs_weight_function = getattr(ds, cfg.datasets.xs_weight_function, None)
+                    if xs_weight_function is not None:
+                        histo *= xs_weight_function(dataset) / sum_of_weights_before_skimming
+                    else:
+                        histo *= 1.0 / sum_of_weights_before_skimming
+
+                    # Also scale by the luminosity.
+                    histo *= cfg.general.lumi
         
     # Save the merged histograms to the output directory.
     output_file = f"{output_dir}/merged_histograms.pkl"
