@@ -3,7 +3,6 @@ import n2huff.configuration
 import os
 import shutil
 import uproot
-import hist
 import importlib
 import time
 import pickle
@@ -13,14 +12,14 @@ def run_job(
         job_dir: str,
         target_dir: str,
         copy_output_on_exit: bool,
-        is_data: bool,
-        main_dir: str,
-        dataset: str,
+        data_type: str,
         file: str,
         part: int,
         n_parts: int,
         ttree_name: str,
+        log_level: str,
         analysis_cfg: n2huff.configuration.AnalysisConfig,
+        histo_cfg: n2huff.configuration.HistoConfig,
         disc_var_cfg: n2huff.configuration.DiscVarConfig,
         ) -> None:
     """
@@ -42,18 +41,26 @@ def run_job(
     # matplotlib.use('Agg')
 
     # Create the job logger.
-    logger = n2huff.utils.create_logger(job_name, outdir = job_dir)
+    logger = n2huff.utils.create_logger(job_name, outdir = job_dir, level = log_level)
     logger.info("Beginning of the run_job function")
 
+    # Determine the interval of events to be processed in this part.
+    entry_start, entry_stop = None, None
+    if n_parts > 1:
+        logger.info(f"Calculating event range for part {part} / {n_parts}")
+        with uproot.open(file) as f:
+            ttree = f[ttree_name]
+            n_events = ttree.num_entries
+        events_per_part = n_events // n_parts
+        entry_start = part * events_per_part
+        if part < n_parts - 1:
+            entry_stop = (part + 1) * events_per_part
+        logger.info(f"Processing events from {entry_start} to {entry_stop}")
+    
     # Import the selection and weight modules.
     logger.info("Importing selection and weight modules")
     selection_module = importlib.import_module(analysis_cfg.selection_module)
     weight_module = importlib.import_module(analysis_cfg.weight_module)
-
-
-
-
-
 
     # Open the input ROOT file using uproot.
     logger.info(f"Opening input file: {file}")
@@ -73,54 +80,40 @@ def run_job(
 
         # set timer here
         start_time = time.time()
-        akarr = ttree.arrays(variables, library = 'ak')
+        akarr = ttree.arrays(variables, library = 'ak', entry_start = entry_start, entry_stop = entry_stop)
         end_time = time.time()
         logger.info(f"Time taken to read arrays: {end_time - start_time} seconds")
 
         # Retrieve and call the selection function from custom.selection module
-        mask = getattr(selection_module, analysis_cfg.selection_function)(ttree, akarr)
+        logger.info("Applying selection function")
+        logger.info("cwd: " + os.getcwd())
+
+        mask = getattr(selection_module, analysis_cfg.selection_function)(ttree, akarr, entry_start, entry_stop, data_type, logger)
 
         # Retrieve and call the weight function from custom.weights module
-        weight = getattr(weight_module, analysis_cfg.weight_function)(ttree, akarr, is_data)
+        logger.info("Calculating event weights")
+        weight = getattr(weight_module, analysis_cfg.weight_function)(ttree, akarr, entry_start, entry_stop, data_type, logger)
 
         # Retrieve and call the xs_weight function from custom.weights module
-        if not is_data:
+        if data_type != 'data':
             xs_weight_function = getattr(weight_module, analysis_cfg.xs_weight_function, None)
             if xs_weight_function:
-                weight = weight * xs_weight_function(ttree, akarr, is_data)
+                logger.info("Calculating cross-section weights")
+                weight = weight * xs_weight_function(ttree, akarr, entry_start, entry_stop, data_type, logger)
 
-        # Apply the selection mask to the total weight and fill a histogram
-        selected_weights = weight[mask]
-
-        pt = akarr["tau_p4"].pt[mask]
-
-        h = hist.Hist(hist.axis.Regular(12, 0, 120, label="pT [GeV]"), storage = hist.storage.Weight()).fill(pt, weight = selected_weights)
-        logger.info(h)
-        d = {
-            "histogram": h,
-        }
-
+        # Load the histogramming module
+        logger.info("Filling histograms")
+        histo_module = importlib.import_module(histo_cfg.module)
+        histos = getattr(histo_module, histo_cfg.fill_function)(ttree, akarr, mask, weight, entry_start, entry_stop, data_type, logger)
         with open(os.path.join(job_dir, "histograms.pkl"), "wb") as f:
-            pickle.dump(d, f)
-
-        logger.info(akarr)
-        logger.info(akarr["tau_p4"])
-        logger.info("len(akarr):", len(akarr))
-        logger.info("len(akarr[mask]):", len(akarr[mask]))
-        logger.info("len(akarr[mask]['tau_p4']):", len(akarr[mask]['tau_p4']))
-        logger.info("len(akarr['tau_p4'][mask])", len(akarr["tau_p4"][mask]))
-
-
-
-
-
-
+            pickle.dump(histos, f)
 
     # At the end of the job, copy the directory job_dir to the target_dir,
     # unless job_dir is subdirectory of target_dir.
     # Note: copy the whole directory, not just the contents.
     if copy_output_on_exit:
         if not os.path.commonpath([os.path.abspath(job_dir), os.path.abspath(target_dir)]) == os.path.abspath(target_dir):
+            logger.info(f"Copying output from {job_dir} to {target_dir}")
             dest = os.path.join(target_dir, os.path.basename(job_dir))
             shutil.copytree(job_dir, dest, dirs_exist_ok=True)
 

@@ -2,8 +2,9 @@ import vector
 import awkward as ak
 import logging
 from typing import Optional
+import pickle
 
-def read_vector(ttree, akarr, var):
+def read_vector(ttree, akarr, var, entry_start, entry_stop):
 
     # Do nothing if the variable is already in the akarr dictionary.
     if var in akarr.fields:
@@ -13,7 +14,7 @@ def read_vector(ttree, akarr, var):
     vector.register_awkward()
 
     # Read the tau 4-vector from the ttree.
-    p4 = ttree[var].array(library = "ak")
+    p4 = ttree[var].array(library = "ak", entry_start = entry_start, entry_stop = entry_stop)
 
     # Read the tau 4-vector and convert it to a vector object
     v = ak.zip({
@@ -28,9 +29,13 @@ def read_vector(ttree, akarr, var):
 
     return
 
-def read(ttree, akarr, var):
+def read(ttree, akarr, var, entry_start, entry_stop):
+
     if var not in akarr.fields:
-        akarr[var] = ttree[var].array(library = "ak")
+
+        # Read the variable from the ttree.
+        akarr[var] = ttree[var].array(library = "ak", entry_start = entry_start, entry_stop = entry_stop)
+
     return
 
 def str2size(size_str: str):

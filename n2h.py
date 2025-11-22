@@ -32,10 +32,9 @@ from hydra.core.config_store import ConfigStore
 from omegaconf import OmegaConf
 from n2huff.configuration import Config
 import n2huff.submit
-import logging
+import n2huff.utils
 import importlib
 import os
-import n2huff.utils
 import shutil
 import pickle
 from collections import defaultdict
@@ -60,23 +59,8 @@ def main(cfg) -> None:
         The configuration object created by Hydra.
     """
 
-    # Get the logger.
-    logger = logging.getLogger("n2huff")
-    # logger.setLevel(cfg.log.n2huff)
-    # logger.propagate = False
-    logger.info("-----------------------------------------------------------")
-    logger.info("Running n2huff...")
-
-    # Print the configuration.
-    logger.info(OmegaConf.to_yaml(cfg))
-
-    # Convert DictConfig to an object where nested attributes
-    # become instances of your dataclasses.
-    cfg = OmegaConf.to_object(cfg)
-
     # Get the output directory from the Hydra runtime configuration.
     output_dir = hydra.core.hydra_config.HydraConfig.get().runtime.output_dir
-
 
     # run_dir is a directory to which each job will write its outputs when running.
     # Each job will create a subdirectory in the run_dir with its own name.
@@ -87,6 +71,21 @@ def main(cfg) -> None:
         run_dir = cfg.general.run_dir
     else:
         run_dir = output_dir
+
+    # Create the run_dir directory if it does not exist.
+    os.makedirs(run_dir, exist_ok = True)
+
+    # Get the logger.
+    logger = n2huff.utils.create_logger(cfg.general.name, outdir = run_dir, level = cfg.log.level)
+    logger.info("-----------------------------------------------------------")
+    logger.info("Configuration loaded successfully. Here it is:")
+
+    # Print the configuration.
+    logger.info(OmegaConf.to_yaml(cfg))
+
+    # Convert DictConfig to an object where nested attributes
+    # become instances of your dataclasses.
+    cfg = OmegaConf.to_object(cfg)
 
     # Import the datasets module specified in the configuration.
     ds = importlib.import_module(cfg.datasets.module)
@@ -145,15 +144,15 @@ def main(cfg) -> None:
                         'job_name': job_name,
                         'job_dir': f"{run_dir}/{data_type}_{dataset.replace('/', '_')}_{file.split('/')[-1]}_part{part}",
                         'target_dir': output_dir,
-                        'is_data': data_type == 'data',
+                        'data_type': data_type,
                         'copy_output_on_exit': cfg.general.copy_output_on_exit,
-                        'main_dir': ds.main_dir,
-                        'dataset': dataset,
                         'file': file,
                         'part': part,
                         'n_parts': n_parts,
                         'ttree_name': cfg.datasets.nominal_ttree,
+                        'log_level': cfg.log.level,
                         'analysis_cfg': cfg.analysis,
+                        'histo_cfg': cfg.histo,
                         'disc_var_cfg': cfg.disc_var,
                     }
 
@@ -166,9 +165,13 @@ def main(cfg) -> None:
 
                     # Skip the job if the output file already exists in the job directory.
                     output_file = f"{job['job_dir']}/histograms.pkl"
-                    if os.path.exists(output_file):
+                    output_file_copied = f"{output_dir}/{os.path.basename(job['job_dir'])}/histograms.pkl"
+                    if not cfg.general.copy_output_on_exit and os.path.exists(output_file):
                         logger.info(f"Output file {output_file} already exists. Skipping job {job_name}.")
                         output_files[data_type][dataset][file].append(output_file)
+                    elif cfg.general.copy_output_on_exit and os.path.exists(output_file_copied):
+                        logger.info(f"Output file {output_file_copied} already exists. Skipping job {job_name}.")
+                        output_files[data_type][dataset][file].append(output_file_copied)
                     else:
                         logger.info(f"Prepared job {job_name} for submission.")
                         jobs.append(job)
@@ -179,8 +182,6 @@ def main(cfg) -> None:
         # The submission function must have the same name as the scheduler specified in the configuration.
         f = getattr(n2huff.submit, cfg.submit.scheduler)
         f(cfg = getattr(cfg.submit, cfg.submit.scheduler), jobs = jobs)
-
-
 
 
 
@@ -197,36 +198,45 @@ def main(cfg) -> None:
     #     },
     #     ...
     # }
+    logger.info("Preparing empty defaultdict for merged histograms")
     merged_histograms = defaultdict(create_dd_of_dict)
 
     # Import the get_sum_of_weights_before_skimming function from the datasets module.
+    logger.info(f"Importing get_sum_of_weights_before_skimming function from {cfg.datasets.module} module")
     get_sum_of_weights_before_skimming = getattr(ds, 'get_sum_of_weights_before_skimming', None)
     if get_sum_of_weights_before_skimming is None:
-        logger.warning("The function get_sum_of_weights_before_skimming is not defined in the datasets module.")
+        logger.warning(f"The function get_sum_of_weights_before_skimming is not defined in the {cfg.datasets.module} module.")
     
+    logger.info("Looping over all jobs and all histograms")
     # Do the merging separately for data and mc...
     for data_type in output_files:
+        logger.debug(f"  data type: {data_type}")
 
         # ...and for each dataset...
         for dataset in output_files[data_type]:
+            logger.debug(f"    dataset: {dataset}")
 
             # The sum of weights before skimming for the dataset.
             sum_of_weights_before_skimming = 0.
 
             # ...and for each input file...
             for input_file in output_files[data_type][dataset]:
+                logger.debug(f"      input file: {input_file}")
 
                 # Retrieve the sum of weights before skimming for the input file.
                 sum_of_weights_before_skimming += get_sum_of_weights_before_skimming(input_file)
 
                 # ...and for each output histogram file corresponding to the input file.
                 for output_file in output_files[data_type][dataset][input_file]:
+                    logger.debug(f"        output file: {output_file}")
 
                     # Open the histograms pickle file.
+                    logger.debug(f"          Opening histogram file: {output_file}")
                     with open(output_file, "rb") as f:
                         d = pickle.load(f)
 
                         # Merge the histograms.
+                        logger.debug(f"          Merging histograms from the file")
                         if not merged_histograms[data_type][dataset]:
                             merged_histograms[data_type][dataset] = d
                         else:
@@ -236,30 +246,42 @@ def main(cfg) -> None:
             # Normalize the merged histograms corresponding to the dataset by the sum of weights before skimming.
             # Multiply it by the XS * k-factor * filter efficiency if requested.
             if data_type != 'data':
+                logger.debug(f"    Normalizing merged histograms for dataset {dataset} by sum of weights before skimming and cross-section")
+                logger.debug(f"      Sum of weights before skimming: {sum_of_weights_before_skimming}")
                 for name, histo in merged_histograms[data_type][dataset].items():
                     xs_weight_function = getattr(ds, cfg.datasets.xs_weight_function, None)
                     if xs_weight_function is not None:
+                        logger.debug(f"    xs weight: {xs_weight_function(dataset)}")
                         histo *= xs_weight_function(dataset) / sum_of_weights_before_skimming
                     else:
                         histo *= 1.0 / sum_of_weights_before_skimming
 
                     # Also scale by the luminosity.
+                    logger.debug(f"    Scaling histograms by luminosity: {cfg.general.lumi}")
                     histo *= cfg.general.lumi
         
     # Save the merged histograms to the output directory.
-    output_file = f"{output_dir}/merged_histograms.pkl"
+    if cfg.general.copy_output_on_exit:
+        output_file = f"{output_dir}/merged_histograms.pkl"
+    else:
+        output_file = f"{run_dir}/merged_histograms.pkl"
+    logger.info(f"Saving merged histograms to {output_file}")
+
+    # For debugging, print the structure of the merged histograms.
+    logger.debug(f"  Merged histograms structure:")
+    for key in sorted(merged_histograms.keys()):
+        logger.debug(f"    {key}:")
+        for subkey in sorted(merged_histograms[key].keys()):
+            logger.debug(f"      {subkey}:")
+            for hist_name in sorted(merged_histograms[key][subkey].keys()):
+                logger.debug(f"        {hist_name}")
+                logger.debug(f"          Values   : {merged_histograms[key][subkey][hist_name].values()}")
+                logger.debug(f"          Variances: {merged_histograms[key][subkey][hist_name].variances()}")
+
+    # Save the merged histograms to a pickle file.
     with open(output_file, "wb") as f:
         pickle.dump(merged_histograms, f)
 
-
-
-
-
-
-
-
-
-    
 
     # Print a message about the successful run.
     logger.info("n2huff run successfully.")

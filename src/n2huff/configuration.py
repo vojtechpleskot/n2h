@@ -107,6 +107,29 @@ class DiscVarConfig:
     nbins    : int   = field(default = 100)
 
 @dataclass
+class HistoConfig:
+    """
+    A dataclass representing the schema for the histograms configuration.
+
+    Attributes
+    ----------
+    module: str
+        The module where the histograms and their filling are defined.
+        Default is `custom.histograms`.
+        The module must contain:
+          - At least one function with parameters: ttree, akarr, mask, weight.
+            The function returns a `Dict[str, hist.Hist]`.
+            It creates all histograms and fills them using the provided TTree, awkward array,
+            selection mask, and event weights.
+            The function name must be specified in the `fill_function` attribute.
+    fill_function: str
+        The name of the function in the module that creates and fills the histograms.
+    """
+
+    module             : str       = field(default = "")
+    fill_function      : str       = field(default = "")
+
+@dataclass
 class DatasetsConfig:
     """
     A dataclass representing the schema for the datasets configuration.
@@ -249,6 +272,18 @@ class SubmitConfig:
     slurm      : SlurmSchedulerConfig    = field(default_factory = SlurmSchedulerConfig)
     htcondor   : HTCondorSchedulerConfig = field(default_factory = HTCondorSchedulerConfig)
 
+@dataclass
+class LogConfig:
+    """
+    Configuration of the logging.
+
+    Attributes
+    ----------
+    level : str
+        The logging level for the logger.
+    """
+
+    level : str = field(default = "INFO")
 
 @dataclass
 class Config:
@@ -258,7 +293,9 @@ class Config:
 
     general                : GeneralConfig  = field(default_factory = GeneralConfig)
     analysis               : AnalysisConfig = field(default_factory = AnalysisConfig)
+    histo                  : HistoConfig    = field(default_factory = HistoConfig)
     test_file_name         : Optional[str]  = field(default = "xTauFW_ssmutau_mc.root")
     disc_var               : DiscVarConfig  = field(default_factory = DiscVarConfig)
     datasets               : DatasetsConfig = field(default_factory = DatasetsConfig)
     submit                 : SubmitConfig   = field(default_factory = SubmitConfig)
+    log                    : LogConfig      = field(default_factory = LogConfig)

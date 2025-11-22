@@ -4,12 +4,15 @@ defaults:
 
 test_file_name: "xTauFW_ssmutau_mc.root"
 
+log:
+  level : "DEBUG"
+
 general:
   name                 : "n2h"
-  run_dir              : ""
+  run_dir              : "/scratch/ucjf-atlas/plesv6am/n2huff/run3"
   erase_existing       : false
   copy_output_on_exit  : false
-  max_size             : "1M"
+  max_size             : "100k"
   lumi                 : 1.
 
 analysis:
@@ -19,6 +22,10 @@ analysis:
   weight_function      : wmunu
   xs_weight_function   : xs_weight
 
+histo:
+  module        : "custom.histograms"
+  fill_function : "fill_histograms"
+
 disc_var:
   name     : "tau_seed_qg_score"
   label    : "q/g tagger score"
@@ -27,7 +34,7 @@ disc_var:
   nbins    : 100
 
 datasets:
-  module : "custom.datasets_test"
+  module : "custom.datasets"
   nominal_ttree : "NOMINAL"
   xs_weight_function : ""
 
