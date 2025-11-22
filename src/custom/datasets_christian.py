@@ -1,11 +1,21 @@
 from glob import glob
+import uproot
 
 main_dir = "/eos/atlas/atlascerngroupdisk/perf-tau/FTTF/"
+
+main_dir = "/home/plesv6am/git/n2huff/ds_test2/"
+
+def get_sum_of_weights_before_skimming(file: str) -> float:
+    output = 0.
+    with uproot.open(file) as f:
+        h_metadata = f['h_metadata']
+        output = h_metadata.values()[7]
+    return output
 
 def get_files(main_dir, ds_list):
     files = {}
     for ds in ds_list:
-        files[ds] = glob(f"{main_dir}/{ds}/*.root.*")
+        files[ds] = glob(f"{main_dir}/{ds}/*.root*")
     return files
 
 data = [
@@ -16,6 +26,8 @@ data = [
     "user.crschmid.Zlltau_06.data22_13p6TeV.periodAllYear.physics_Main.PHYS.grp22_v01_p6482.w_1_FT/",
     "user.crschmid.Zlltau_06.data23_13p6TeV.periodAllYear.physics_Main.PHYS.grp23_v01_p6482.w_1_FT/",
 ]
+
+data = []
 
 mc = [
     "user.crschmid.Zlltau_06.mc20_13TeV.361100.PoPy8_Wplusenu.PHYS.e3601_s3681_r13144_p6490.w_1_FT/",
@@ -207,4 +219,8 @@ mc = [
     "user.crschmid.Zlltau_06.mc20_13TeV.701125.Sh_2214_WlvWqq.PHYS.e8547_s3797_r13144_p6490.w_1_FT/",
     "user.crschmid.Zlltau_06.mc20_13TeV.701125.Sh_2214_WlvWqq.PHYS.e8547_s3797_r13145_p6490.w_1_FT/",
     "user.crschmid.Zlltau_06.mc20_13TeV.701125.Sh_2214_WlvWqq.PHYS.e8547_s3797_r13167_p6490.w_1_FT/",
+]
+
+mc = [
+    "mc1/"
 ]

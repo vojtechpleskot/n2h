@@ -9,32 +9,32 @@ log:
 
 general:
   name                 : "n2h"
-  run_dir              : "/scratch/ucjf-atlas/plesv6am/n2huff/run3"
+  run_dir              : "/scratch/ucjf-atlas/plesv6am/n2huff/run4"
   erase_existing       : false
   copy_output_on_exit  : false
-  max_size             : "100k"
+  max_size             : "0.5G"
   lumi                 : 1.
 
 analysis:
-  selection_module     : custom.selection
-  selection_function   : wmunu
-  weight_module        : custom.weights
-  weight_function      : wmunu
+  selection_module     : custom.selection_christian
+  selection_function   : zll
+  weight_module        : custom.weights_christian
+  weight_function      : zll
   xs_weight_function   : xs_weight
 
 histo:
-  module        : "custom.histograms"
+  module        : "custom.histograms_christian"
   fill_function : "fill_histograms"
 
 disc_var:
-  name     : "tau_seed_qg_score"
-  label    : "q/g tagger score"
+  name     : "met_sumet"
+  label    : "Sum ET"
   low_edge : 0.0
-  high_edge: 1.0
+  high_edge: 1000.0
   nbins    : 100
 
 datasets:
-  module : "custom.datasets"
+  module : "custom.datasets_christian"
   nominal_ttree : "NOMINAL"
   xs_weight_function : ""
 
