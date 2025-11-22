@@ -9,7 +9,7 @@ log:
 
 general:
   name                 : "n2h"
-  run_dir              : "/scratch/ucjf-atlas/plesv6am/n2huff/run4"
+  run_dir              : "/afs/cern.ch/work/p/pleskot/n2huff_run/"
   erase_existing       : false
   copy_output_on_exit  : false
   max_size             : "0.5G"
