@@ -9,7 +9,7 @@ log:
 
 general:
   name                 : "n2h"
-  run_dir              : "/afs/cern.ch/work/p/pleskot/n2huff_run/"
+  run_dir              : "/eos/user/p/pleskot/uff/n2huff/run"
   erase_existing       : false
   copy_output_on_exit  : false
   max_size             : "0.5G"
