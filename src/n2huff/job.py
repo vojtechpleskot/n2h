@@ -8,7 +8,7 @@ import time
 import pickle
 from memory_profiler import profile
 
-@profile
+# @profile
 def run_job(
         job_name: str,
         job_dir: str,
@@ -84,29 +84,44 @@ def run_job(
         start_time = time.time()
         akarr = ttree.arrays(variables, library = 'ak', entry_start = entry_start, entry_stop = entry_stop)
         end_time = time.time()
-        logger.info(f"Time taken to read arrays: {end_time - start_time} seconds")
+        logger.info(f"Time taken to read one TBranch: {end_time - start_time} seconds")
 
-        # Retrieve and call the selection function from custom.selection module
-        logger.info("Applying selection function")
-        logger.info("cwd: " + os.getcwd())
+        # Log the number of events read
+        n_events_read = len(akarr[variables[0]])
+        logger.info(f"Number of events read: {n_events_read}")
 
-        mask = getattr(selection_module, analysis_cfg.selection_function)(ttree, akarr, entry_start, entry_stop, data_type, logger)
+        # Skip processing if no events are read
+        if n_events_read == 0:
 
-        # Retrieve and call the weight function from custom.weights module
-        logger.info("Calculating event weights")
-        weight = getattr(weight_module, analysis_cfg.weight_function)(ttree, akarr, entry_start, entry_stop, data_type, logger)
+            logger.info("No events read from the file. Skipping processing.")
+            histos = {}
 
-        # Retrieve and call the xs_weight function from custom.weights module
-        if data_type != 'data':
-            xs_weight_function = getattr(weight_module, analysis_cfg.xs_weight_function, None)
-            if xs_weight_function:
-                logger.info("Calculating cross-section weights")
-                weight = weight * xs_weight_function(ttree, akarr, entry_start, entry_stop, data_type, logger)
+        else:
 
-        # Load the histogramming module
-        logger.info("Filling histograms")
-        histo_module = importlib.import_module(histo_cfg.module)
-        histos = getattr(histo_module, histo_cfg.fill_function)(ttree, akarr, mask, weight, entry_start, entry_stop, data_type, logger)
+            # Retrieve and call the selection function from custom.selection module
+            logger.info("Applying selection function")
+            logger.info("cwd: " + os.getcwd())
+
+            mask = getattr(selection_module, analysis_cfg.selection_function)(ttree, akarr, entry_start, entry_stop, data_type, logger)
+
+            # Retrieve and call the weight function from custom.weights module
+            logger.info("Calculating event weights")
+            weight = getattr(weight_module, analysis_cfg.weight_function)(ttree, akarr, entry_start, entry_stop, data_type, logger)
+
+            # Retrieve and call the xs_weight function from custom.weights module
+            if data_type != 'data':
+                xs_weight_function = getattr(weight_module, analysis_cfg.xs_weight_function, None)
+                if xs_weight_function:
+                    logger.info("Calculating cross-section weights")
+                    weight = weight * xs_weight_function(ttree, akarr, entry_start, entry_stop, data_type, logger)
+
+            # Load the histogramming module
+            logger.info("Filling histograms")
+            histo_module = importlib.import_module(histo_cfg.module)
+            histos = getattr(histo_module, histo_cfg.fill_function)(ttree, akarr, mask, weight, entry_start, entry_stop, data_type, logger)
+
+        # Save the histograms to a pickle file in the job directory.
+        logger.info("Saving histograms to pickle file")
         with open(os.path.join(job_dir, "histograms.pkl"), "wb") as f:
             pickle.dump(histos, f)
 

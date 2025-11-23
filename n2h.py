@@ -235,6 +235,11 @@ def main(cfg) -> None:
                     with open(output_file, "rb") as f:
                         d = pickle.load(f)
 
+                        # Empty dictionaries are possible when there were no events in the input file.
+                        if not d:
+                            logger.debug(f"          Histogram dictionary is empty. Skipping.")
+                            continue
+
                         # Merge the histograms.
                         logger.debug(f"          Merging histograms from the file")
                         if not merged_histograms[data_type][dataset]:
