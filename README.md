@@ -47,7 +47,7 @@ cd n2huff
 
 On CERN `lxplus`:
 ```bash
-/usr/bin/python3.12 -m venv venv
+/usr/bin/python3 -m venv venv
 ```
 
 If you installed Python using `pyenv` on a different machine:
@@ -285,4 +285,3 @@ The datasets module needs to contain the following:
  - Function `get_files(main_dir: str, ds_list: List[str]) -> dict[str, List[str]]` that takes as input the main directory and a list of dataset names (it will be called with `data` and `mc` as arguments), and returns a dictionary with the dataset names as keys and the list of files for each dataset as values.
 
  - Function `get_sum_of_weights_before_skimming(file: str) -> float` that takes as input the path of a single input NTuple file and returns the sum of weights before skimming for that file. This function is called when merging the histograms after all jobs have finished.
- 
