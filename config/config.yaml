@@ -2,14 +2,12 @@ defaults:
   - base_config
   - _self_
 
-test_file_name: "xTauFW_ssmutau_mc.root"
-
 log:
   level : "DEBUG"
 
 general:
   name                 : "n2h"
-  run_dir              : "/afs/cern.ch/work/p/pleskot/n2huff_run/"
+  run_dir              : ""
   erase_existing       : false
   copy_output_on_exit  : false
   max_size             : "0.5G"
@@ -39,7 +37,7 @@ datasets:
   xs_weight_function : ""
 
 submit:
-  scheduler: "slurm"
+  scheduler: "local"
   local:
     max_jobs: 1
   slurm:

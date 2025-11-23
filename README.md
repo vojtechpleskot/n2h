@@ -2,7 +2,6 @@
 
 This tool reads NTuples and creates histograms needed as input for the `ufftools` package.
 The meaning of the name `n2huff` is "NTuples to Histograms UFF".
-The tool should be implemented and working by the end of 2025, but delays are possible...
 
 # Installation
 
@@ -85,6 +84,32 @@ cd "/eos/user/${USER:0:1}/${USER}/uff/n2huff" # or whatever path you used for th
 source venv/bin/activate
 ```
 
+## Test submission to HTCondor from `lxplus`
+
+`n2huff` supports submission of the jobs to HTCondor.
+If you do it from `lxplus`, then it is highly recommended to do it from an EOS folder, as the textual output of the jobs can be large.
+Before running the fit, you need to do:
+```bash
+module load lxbatch/eossubmit
+```
+When you are done, you might want to unload the module:
+```bash
+module unload lxbatch/eossubmit
+```
+See the [Batch Docs](https://batchdocs.web.cern.ch/local/eossubmit.html) page for more information.
+
+Then, run `n2h.py` as you would normally do, just setting scheduler to `htcondor` and modifying other `submit` parameters as needed.
+```bash
+python n2h.py --config-name config_test submit.scheduler=htcondor
+```
+
+You can steer the jobs using the `condor_q` command.
+When the fit jobs finish, rerun the `n2h.py` script with the same configuration (just the `submit` section is irrelevant now), but specifying the output folder from the previous run:
+```bash
+python n2h.py --config-name config_test hydra.run.dir=outputs/2025-06-11/17-40-04/
+```
+**Note:** The last output folder has the highest date and time among the folders in the `outputs/` directory.
+
 # User inputs
 
 The only thing the user needs to provide are the NTuples.
@@ -92,10 +117,17 @@ The only thing the user needs to provide are the NTuples.
 
 # Configuration
 
-The `n2huff` package uses the [Hydra](https://hydra.cc/) library for configuration management.
-The configuration file is in YAML format.
+The `n2huff` package uses a combination of two approaches to the configuration:
+
+ - The [Hydra](https://hydra.cc/) library for configuration management.
+
+ - User-defined python modules.
+
+# Hydra configuration
+
+The Hydra configuration file is in YAML format.
 The default configuration file is `config/config.yaml`.
-You should create your own configuration file in the `config/` directory and pass it to the `n2h.py` script using the `--config-name` option.
+You can create your own configuration file in the `config/` directory and pass it to the `n2h.py` script using the `--config-name` option.
 If you name your configuration file `config_user.yaml`, you can run the script like this:
 ```bash
 python n2h.py --config-name config_user
@@ -106,35 +138,59 @@ python n2h.py --config-name config_user
 
 **Note:** You can take the `config/config_test.yaml` file as a starting point, and modify it according to your needs.
 
-## Changes to the default configuration
+## Configuration priority order
 
-Most parameters set in `config/config.yaml` can stay unchanged.
-At the top of their configuration file, the user fetches the content of `config/config.yaml`:
+The default configuration is defined in the `n2huff.configuration` module and `config/config.yaml`.
+The YAML file `config/config.yaml` has higher priority than the default values defined in the `n2huff.configuration` module.
+The configuration can also be modified by the user in their own configuration file and/or in the command line.
+The following priority order is applied (from highest to lowest):
+
+1. Command line options (highest priority),
+
+2. User configuration file (e.g. `config_user.yaml`) inheriting from the default configuration file `config/config.yaml`,
+
+3. Default configuration file (`config/config.yaml`),
+
+4. Default values defined in the `n2huff.configuration` module (lowest priority).
+
+## Writting your own configuration file
+
+Some parameters set in `config/config.yaml` can stay unchanged, but others need to be modified by the user.
+If the user creates their own configuration file, they can inherit from the default configuration file `config/config.yaml`.
+At the top of their configuration file, the user fetches the content of `config/config.yaml` and that's it:
 ```yaml
 defaults:
   - config
   - _self_
 ```
 `_self_` specifies that the user can overwrite some of the parameters in their configuration file.
-To overwrite e.g. the parameter `test_file_name`, add the following code to your configuration file:
+To overwrite e.g. the parameter `general.name`, add the following code to your configuration file:
 ```yaml
-test_file_name: "my_ntuple_name.root"
+general:
+  name: "new_name"
 ```
 Each parameter can also be overwritten in the command line, e.g.:
 ```bash
-python n2h.py --config-name config_user test_file_name=another_name.root
+python n2h.py --config-name config_user general.name=another_name
 ```
-The priority of the configuration is as follows:
-1. Command line options (highest priority),
-2. User configuration file (e.g. `config_user.yaml`),
-3. Default configuration file (`config/config.yaml`).
 
 ## Configuration structure
 
 The configuration is divided into several sections, each with its own parameters:
 
-- `disc_var`: Parameters related to the discriminating variable spectra. In particular, the variable's binning.
+- `general`: General parameters related to the job. Most importantly, the directory where the output histograms will be saved, and the maximum size of the input NTuples chunk, are defined here.
+
+- `analysis`: Names of modules and functions with the user-defined event selection and weighting.
+
+- `datasets`: Name of the user-defined module containing the input dataset names and functions to treat them is defined here in particular.
+
+- `histo`: Names of the user-defined module and function to create and fill the histograms.
+
+- `disc_var`: Parameters related to the discriminating variable spectra. In particular, the variable's TBranch name.
+
 - `submit`: Parameters related to the submission of the fit job to either a batch system or locally.
+
+- `log`: Parameters related to the logging of the job.
 
 The `hydra` configuration implemented in `n2huff` uses `dataclasses` to define this structure.
 Each section has a corresponding `dataclass` defined in the `n2huff/configuration.py` file.
@@ -145,3 +201,88 @@ The default values of the parameters set in `n2huff/configuration.py` have the l
 ## Main parameters
 
 This section describes the main parameters that you will likely need to change in your configuration file.
+
+- `general.run_dir`: Directory where the output histograms will be saved. If set to an empty string, a timestamped folder created in the `outputs/` directory will be used. Each job creates one subfolder in the `run_dir`. When `n2h.py` is rerun, it first checks which subfolders contain the output histograms, and skips those jobs.
+
+- `general.max_size`: Maximum size (in bytes) of the input file chunk to be processed by each job. If the total size of the input file exceeds this value, multiple jobs will be created. Note that `n2huff` can only process single files or chunks of files and there is no option to run a job on several files.
+
+- `analysis.selection_module`: Name of the user-defined module containing the event selection function.
+
+- `analysis.selection_function`: Name of the user-defined function, defined in the `analysis.selection_module`, to select events from the input NTuples.
+
+- `analysis.weight_module`: Name of the user-defined module containing the event weighting function.
+
+- `analysis.weight_function`: Name of the user-defined function, defined in the `analysis.weight_module`, to weight events from the input NTuples.
+
+- `analysis.xs_weight_function`: Name of the user-defined function, defined in the `analysis.weight_module`, to compute cross-section weights for events from the input NTuples. The user might provide an empty string to skip the (xTauFramework specific) event-level cross-section weighting.
+
+- `histo.module`: Name of the user-defined module containing the histogram creation and filling function.
+
+- `histo.fill_function`: Name of the user-defined function, defined in the `histo.module`, to create and fill the histograms.
+
+- `datasets.module`: Name of the user-defined module containing the input dataset names and functions to treat them.
+
+- `datasets.nominal_ttree`: Name of the nominal TTree in the input NTuples.
+
+- `datasets.xs_weight_function`: Name of the user-defined function, defined in the `datasets.module`, to get the cross-section for each dataset. This function is called when merging the histograms after all jobs have finished. The user might provide an empty string to skip this function (in situations when the cross-section weight was applied at the per-event level).
+
+- `submit.scheduler`: Scheduler to use for job submission. Options are `local`, `slurm`, and `htcondor`.
+
+# User-defined python modules
+
+The user needs to provide several python modules with functions to select and weight events, create and fill histograms, and provide the input datasets.
+These operations are too specific to be implemented in a general way in the `n2huff` package, so the user needs to implement them in their own modules.
+It is advisable to create the modules in the `custom` package.
+The modules can have any name, but the names need to be specified in the Hydra-based configuration.
+
+## Event selection module
+
+The event selection module needs to contain a function to select events from the input NTuples.
+The function needs to have the following parameters in this order:
+
+  - `ttree`: reference to the TTree object from the input NTuple.
+
+  - `akarr`: Awkward Array object created from the TTree.
+
+  - `entry_start`: index of the first event to read from the TTree.
+
+  - `entry_stop`: index of the first event not to be read from the TTree. The inclusive interval of the events to be read is `[entry_start, entry_stop - 1]`.
+
+  - `data_type`: string indicating the type of the input data. It can be either `data` or `mc`.
+
+  - `logger`: logger object to log messages.
+
+The function output is a boolean mask (an Awkward Array) with the same length as the number of events in the TTree chunk, indicating which events pass the selection.
+
+## Weighting module
+
+The weighting module needs to contain a function to weight events from the input NTuples.
+The function has the same parameters as the event selection function described above.
+The output of the function is an Awkward Array with the same length as the number of events in the TTree chunk, containing the weight for each event.
+
+## Histogram module
+
+The histogram module needs to contain a function to create and fill the histograms.
+The function needs to have the following parameters in this order:
+
+  - `ttree` and `akarr`: same as above,
+  - `mask`: boolean mask returned by the event selection function,
+  - `weight`: event weights returned by the weighting function,
+  - `entry_start`, `entry_stop`, `data_type`, and `logger`: same as above.
+
+The output of the function is a dictionary with the histogram names as keys and the `hist.Hist` histogram objects as values.
+
+## Datasets module
+
+The datasets module needs to contain the following:
+
+ - A string variable `main_dir` with the main directory where the input datasets are stored.
+
+ - List of strings `data`, containing the paths of the individual datasets. The paths are relative to `main_dir`.
+
+ - List of strings `mc`, containing the paths of the individual datasets. The paths are relative to `main_dir`.
+
+ - Function `get_files(main_dir: str, ds_list: List[str]) -> dict[str, List[str]]` that takes as input the main directory and a list of dataset names (it will be called with `data` and `mc` as arguments), and returns a dictionary with the dataset names as keys and the list of files for each dataset as values.
+
+ - Function `get_sum_of_weights_before_skimming(file: str) -> float` that takes as input the path of a single input NTuple file and returns the sum of weights before skimming for that file. This function is called when merging the histograms after all jobs have finished.
+ 

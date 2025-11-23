@@ -149,7 +149,7 @@ def htcondor(cfg: n2huff.configuration.SchedulerConfig, jobs: List[Dict[str, Any
 
         # Create a submission file "job.sub"
         sub_file_name = f"{job['job_dir']}/job.sub"
-        rel_dir_name = os.path.relpath(bash_script_name, start=os.getcwd())
+        rel_dir_name = job['job_dir'] # os.path.relpath(bash_script_name, start=os.getcwd())
         with open(sub_file_name, "w") as f:
             f.write(f"executable = {rel_dir_name}\n")
             f.write(f"universe = {cfg.universe}\n")

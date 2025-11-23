@@ -294,7 +294,6 @@ class Config:
     general                : GeneralConfig  = field(default_factory = GeneralConfig)
     analysis               : AnalysisConfig = field(default_factory = AnalysisConfig)
     histo                  : HistoConfig    = field(default_factory = HistoConfig)
-    test_file_name         : Optional[str]  = field(default = "xTauFW_ssmutau_mc.root")
     disc_var               : DiscVarConfig  = field(default_factory = DiscVarConfig)
     datasets               : DatasetsConfig = field(default_factory = DatasetsConfig)
     submit                 : SubmitConfig   = field(default_factory = SubmitConfig)

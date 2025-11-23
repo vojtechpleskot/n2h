@@ -6,7 +6,9 @@ import uproot
 import importlib
 import time
 import pickle
+from memory_profiler import profile
 
+@profile
 def run_job(
         job_name: str,
         job_dir: str,
