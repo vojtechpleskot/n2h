@@ -18,7 +18,6 @@ def get_files(main_dir, ds_list):
         files[ds] = glob(f"{main_dir}/{ds}/*.root*")
     return files
 
-data = []
 data = [
     "user.crschmid.Zlltau_06.data15_13TeV.periodAllYear.physics_Main.PHYS.grp15_v01_p6479.w_2_FT/",
     "user.crschmid.Zlltau_06.data16_13TeV.periodAllYear.physics_Main.PHYS.grp16_v01_p6479.w_2_FT/",
@@ -30,6 +29,7 @@ data = [
 data = [
     "user.crschmid.Zlltau_06.data15_13TeV.periodAllYear.physics_Main.PHYS.grp15_v01_p6479.w_2_FT/",
 ]
+data = []
 
 mc = [
     "mc1/"

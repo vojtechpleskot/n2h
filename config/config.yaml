@@ -39,7 +39,7 @@ datasets:
   xs_weight_function : ""
 
 submit:
-  scheduler: "slurm"
+  scheduler: "htcondor"
   local:
     max_jobs: 1
   slurm:

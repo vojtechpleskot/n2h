@@ -149,15 +149,14 @@ def htcondor(cfg: n2huff.configuration.SchedulerConfig, jobs: List[Dict[str, Any
 
         # Create a submission file "job.sub"
         sub_file_name = f"{job['job_dir']}/job.sub"
-        rel_dir_name = os.path.relpath(bash_script_name, start=os.getcwd())
         with open(sub_file_name, "w") as f:
-            f.write(f"executable = {rel_dir_name}\n")
+            f.write(f"executable = {bash_script_name}\n")
             f.write(f"universe = {cfg.universe}\n")
             f.write(f"should_transfer_files = {cfg.should_transfer_files}\n")
             f.write(f"when_to_transfer_output = {cfg.when_to_transfer_output}\n")
-            f.write(f"error = {rel_dir_name}/job.err\n")
-            f.write(f"output = {rel_dir_name}/job.out\n")
-            f.write(f"log = {rel_dir_name}/job.log\n")
+            f.write(f"error = {job['job_dir']}/job.err\n")
+            f.write(f"output = {job['job_dir']}/job.out\n")
+            f.write(f"log = {job['job_dir']}/job.log\n")
             f.write(f"request_cpus = {cfg.request_cpus}\n")
             f.write(f"request_memory = {cfg.request_memory}\n")
             f.write(f"queue\n")
