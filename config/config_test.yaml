@@ -14,7 +14,7 @@ general:
 
 analysis:
   selection_module     : custom.selection_example
-  selection_function   : wmunu
+  selection_function   : mj
   weight_module        : custom.weights_example
   weight_function      : wmunu
   xs_weight_function   : xs_weight

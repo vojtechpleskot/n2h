@@ -2,7 +2,7 @@ from glob import glob
 import uproot
 from typing import List
 
-main_dir = "/home/plesv6am/git/n2huff/ds_test/"
+main_dir = "/home/plesv6am/git/n2huff/ds_test3/"
 
 def get_sum_of_weights_before_skimming(file: str) -> float:
     output = 0.
@@ -17,6 +17,6 @@ def get_files(main_dir: str, ds_list: List[str]) -> dict[str, List[str]]:
         files[ds] = glob(f"{main_dir}/{ds}/*.root*")
     return files
 
-data = ['data/']
+data = ['data_r2/']
 
-mc   = ['mc/']
+mc   = ['mc_r2/']
