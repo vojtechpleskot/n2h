@@ -1,0 +1,56 @@
+defaults:
+  - base_config
+  - config
+  - _self_
+
+
+general:
+  name                 : "n2h"
+  run_dir              : ""
+  erase_existing       : false
+  copy_output_on_exit  : false
+  max_size             : "0.5G"
+  lumi                 : 1.
+
+analysis:
+  selection_module     : custom.selection_example
+  selection_function   : zmm
+  weight_module        : custom.weights_example
+  weight_function      : wmunu
+  xs_weight_function   : xs_weight
+
+histo:
+  module        : "custom.histograms_example"
+  fill_function : "fill_histograms"
+
+disc_var:
+  name     : "tau_seed_qg_score"
+  label    : "q/g tagger score"
+  low_edge : 0.0
+  high_edge: 1.0
+  nbins    : 100
+
+datasets:
+  module : "custom.datasets_example"
+  nominal_ttree : "NOMINAL"
+  xs_weight_function : ""
+
+submit:
+  scheduler: "slurm"
+  local:
+    max_jobs: 1
+  slurm:
+    command: "sbatch"
+    partition: "ucjf"
+    ntasks: 1
+    cpus_per_task: 1
+    mem: "2G"
+    time: "01:00:00"
+  htcondor:
+    universe: "vanilla"
+    should_transfer_files: "YES"
+    when_to_transfer_output: "ON_EXIT"
+    request_cpus: 1
+    request_memory: "2G"
+    job_flavour: "espresso"
+
