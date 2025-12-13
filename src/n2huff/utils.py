@@ -100,3 +100,73 @@ def create_logger(name: str, level: str = "INFO", outdir: Optional[str] = None) 
         logger.addHandler(file_handler)
 
     return logger
+
+def get_deepest_keys(data, current_depth=0, deepest_keys=None, max_depth=-1):
+    """
+    Recursively finds all keys at the deepest level of a nested dictionary.
+
+    Parameters
+    ----------
+        data (dict):
+            The dictionary to traverse.
+        current_depth (int):
+            The current depth of the recursion (starts at 0).
+        deepest_keys (list):
+            Stores the keys found at the maximum depth.
+        max_depth (int):
+            The maximum depth encountered so far.
+
+    Returns
+    -------
+        list
+            A list of all keys at the deepest level.
+    """
+
+    if deepest_keys is None:
+        deepest_keys = []
+
+    # 1. Update the deepest level tracking
+    if current_depth > max_depth:
+        max_depth = current_depth
+        deepest_keys.clear() # Clear keys from previous (shallower) max_depth
+
+    # 2. Traverse the dictionary items
+    for key, value in data.items():
+        # Check if the current key is at the current maximum depth
+        if current_depth == max_depth:
+            deepest_keys.append(key)
+
+        # 3. Handle nested dictionaries (Recursion Step)
+        if isinstance(value, dict):
+            # Recurse and update max_depth with the result of the deeper call
+            deepest_keys, max_depth = get_deepest_keys(
+                value,
+                current_depth + 1,
+                deepest_keys,
+                max_depth
+            )
+
+    return deepest_keys, max_depth
+
+# We only need the keys list, so we'll wrap the function for clean output
+def find_deepest_keys(data):
+    """Wrapper function to return only the list of deepest keys."""
+    keys_list, _ = get_deepest_keys(data)
+
+    # Remove duplicates by converting to a set and back to a list.
+    all_processes = list(set(keys_list))
+
+    # There are duplicates if several processes have the same depth.
+    # Remove all but one, and replace the process with a placeholder.
+
+    # Output names.
+    output_names = []
+    for name in all_processes:
+        if "pt" == name:
+            continue
+        process = name.split('_')[2]  # e.g. Data
+        output_names.append(name.replace(process, "{}"))
+    output_names = list(set(output_names))
+
+    # Return.
+    return output_names

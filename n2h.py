@@ -167,10 +167,10 @@ def main(cfg) -> None:
                     output_file = f"{job['job_dir']}/histograms.pkl"
                     output_file_copied = f"{output_dir}/{os.path.basename(job['job_dir'])}/histograms.pkl"
                     if not cfg.general.copy_output_on_exit and os.path.exists(output_file):
-                        logger.info(f"Output file {output_file} already exists. Skipping job {job_name}.")
+                        logger.debug(f"Output file {output_file} already exists. Skipping job {job_name}.")
                         output_files[data_type][dataset][file].append(output_file)
                     elif cfg.general.copy_output_on_exit and os.path.exists(output_file_copied):
-                        logger.info(f"Output file {output_file_copied} already exists. Skipping job {job_name}.")
+                        logger.debug(f"Output file {output_file_copied} already exists. Skipping job {job_name}.")
                         output_files[data_type][dataset][file].append(output_file_copied)
                     else:
                         logger.info(f"Prepared job {job_name} for submission.")
@@ -198,79 +198,117 @@ def main(cfg) -> None:
     #     },
     #     ...
     # }
-    logger.info("Preparing empty defaultdict for merged histograms")
-    merged_histograms = defaultdict(create_dd_of_dict)
 
-    # Import the get_sum_of_weights_before_skimming function from the datasets module.
-    logger.info(f"Importing get_sum_of_weights_before_skimming function from {cfg.datasets.module} module")
-    get_sum_of_weights_before_skimming = getattr(ds, 'get_sum_of_weights_before_skimming', None)
-    if get_sum_of_weights_before_skimming is None:
-        logger.warning(f"The function get_sum_of_weights_before_skimming is not defined in the {cfg.datasets.module} module.")
-    
-    logger.info("Looping over all jobs and all histograms")
-    # Do the merging separately for data and mc...
-    for data_type in output_files:
-        logger.debug(f"  data type: {data_type}")
-
-        # ...and for each dataset...
-        for dataset in output_files[data_type]:
-            logger.debug(f"    dataset: {dataset}")
-
-            # The sum of weights before skimming for the dataset.
-            sum_of_weights_before_skimming = 0.
-
-            # ...and for each input file...
-            for input_file in output_files[data_type][dataset]:
-                logger.debug(f"      input file: {input_file}")
-
-                # Retrieve the sum of weights before skimming for the input file.
-                sum_of_weights_before_skimming += get_sum_of_weights_before_skimming(input_file)
-
-                # ...and for each output histogram file corresponding to the input file.
-                for output_file in output_files[data_type][dataset][input_file]:
-                    logger.debug(f"        output file: {output_file}")
-
-                    # Open the histograms pickle file.
-                    logger.debug(f"          Opening histogram file: {output_file}")
-                    with open(output_file, "rb") as f:
-                        d = pickle.load(f)
-
-                        # Empty dictionaries are possible when there were no events in the input file.
-                        if not d:
-                            logger.debug(f"          Histogram dictionary is empty. Skipping.")
-                            continue
-
-                        # Merge the histograms.
-                        logger.debug(f"          Merging histograms from the file")
-                        if not merged_histograms[data_type][dataset]:
-                            merged_histograms[data_type][dataset] = d
-                        else:
-                            for name, histo in d.items():
-                                merged_histograms[data_type][dataset][name] += histo
-
-            # Normalize the merged histograms corresponding to the dataset by the sum of weights before skimming.
-            # Multiply it by the XS * k-factor * filter efficiency if requested.
-            if data_type != 'data':
-                logger.debug(f"    Normalizing merged histograms for dataset {dataset} by sum of weights before skimming and cross-section")
-                logger.debug(f"      Sum of weights before skimming: {sum_of_weights_before_skimming}")
-                for name, histo in merged_histograms[data_type][dataset].items():
-                    xs_weight_function = getattr(ds, cfg.datasets.xs_weight_function, None)
-                    if xs_weight_function is not None:
-                        logger.debug(f"    xs weight: {xs_weight_function(dataset)}")
-                        histo *= xs_weight_function(dataset) / sum_of_weights_before_skimming
-                    else:
-                        histo *= 1.0 / sum_of_weights_before_skimming
-
-                    # Also scale by the luminosity.
-                    logger.debug(f"    Scaling histograms by luminosity: {cfg.general.lumi}")
-                    histo *= cfg.general.lumi
-        
-    # Save the merged histograms to the output directory.
+    # Check whether the output file with the merged histograms already exists.
+    # If it exists, load it. Otherwise, create an empty defaultdict.
     if cfg.general.copy_output_on_exit:
-        output_file = f"{output_dir}/merged_histograms.pkl"
+        merged_histograms_file = f"{output_dir}/merged_histograms.pkl"
     else:
-        output_file = f"{run_dir}/merged_histograms.pkl"
-    logger.info(f"Saving merged histograms to {output_file}")
+        merged_histograms_file = f"{run_dir}/merged_histograms.pkl"
+
+    if os.path.exists(merged_histograms_file):
+        logger.info(f"Merged histograms file {merged_histograms_file} already exists. Skipping merging step.")
+        with open(merged_histograms_file, "rb") as f:
+            merged_histograms = pickle.load(f)
+            logger.info("Merged histograms loaded successfully.")
+    else:
+        logger.info("Preparing empty defaultdict for merged histograms")
+        merged_histograms = defaultdict(create_dd_of_dict)
+
+        # Import the get_sum_of_weights_before_skimming function from the datasets module.
+        logger.info(f"Importing get_sum_of_weights_before_skimming function from {cfg.datasets.module} module")
+        get_sum_of_weights_before_skimming = getattr(ds, 'get_sum_of_weights_before_skimming', None)
+        if get_sum_of_weights_before_skimming is None:
+            logger.warning(f"The function get_sum_of_weights_before_skimming is not defined in the {cfg.datasets.module} module.")
+        
+        logger.info("Looping over all jobs and all histograms")
+        # Do the merging separately for data and mc...
+        for data_type in output_files:
+            logger.debug(f"  data type: {data_type}")
+
+            # ...and for each dataset...
+            for dataset in output_files[data_type]:
+                logger.debug(f"    dataset: {dataset}")
+
+                # The sum of weights before skimming for the dataset.
+                sum_of_weights_before_skimming = 0.
+
+                # ...and for each input file...
+                for input_file in output_files[data_type][dataset]:
+                    logger.debug(f"      input file: {input_file}")
+
+                    # Retrieve the sum of weights before skimming for the input file.
+                    sum_of_weights_before_skimming += get_sum_of_weights_before_skimming(input_file)
+
+                    # ...and for each output histogram file corresponding to the input file.
+                    for output_file in output_files[data_type][dataset][input_file]:
+                        logger.debug(f"        output file: {output_file}")
+
+                        # Open the histograms pickle file.
+                        logger.debug(f"          Opening histogram file: {output_file}")
+                        with open(output_file, "rb") as f:
+                            d = pickle.load(f)
+
+                            # # Empty dictionaries are possible when there were no events in the input file.
+                            # if not d:
+                            #     logger.debug(f"          Histogram dictionary is empty. Skipping.")
+                            #     continue
+
+                            # Merge the histograms.
+                            logger.debug(f"          Merging histograms from the file")
+                            if not merged_histograms[data_type][dataset]:
+                                merged_histograms[data_type][dataset] = d
+                            else:
+                                for name, histo in d.items():
+                                    merged_histograms[data_type][dataset][name] += histo
+
+                # Normalize the merged histograms corresponding to the dataset by the sum of weights before skimming.
+                # Multiply it by the XS * k-factor * filter efficiency if requested.
+                if data_type != 'data':
+                    logger.debug(f"    Normalizing merged histograms for dataset {dataset} by sum of weights before skimming and cross-section")
+                    logger.debug(f"      Sum of weights before skimming: {sum_of_weights_before_skimming}")
+                    for name, histo in merged_histograms[data_type][dataset].items():
+                        xs_weight_function = getattr(ds, cfg.datasets.xs_weight_function, None)
+                        if xs_weight_function is not None:
+                            logger.debug(f"    xs weight: {xs_weight_function(dataset)}")
+                            histo *= xs_weight_function(dataset) / sum_of_weights_before_skimming
+                        else:
+                            histo *= 1.0 / sum_of_weights_before_skimming
+
+                        # Also scale by the luminosity.
+                        logger.debug(f"    Scaling histograms by luminosity: {cfg.general.lumi}")
+                        histo *= cfg.general.lumi
+
+    
+    # ---------------------------------------------------------------
+    # Merge histograms from each data_type.
+    # Get the histogram names from the first dataset of each data_type.
+    names = n2huff.utils.find_deepest_keys(merged_histograms)
+    logger.debug(f"Histogram names to be merged: {names}")
+    output_histograms = defaultdict(dict)
+
+    for data_type in merged_histograms:
+        logger.info(f"Merging histograms for data type: {data_type}")
+        for name in names:
+            label = "Data" if data_type == 'data' else "RealTau"
+            name = name.format(label)
+            logger.info(f"  Merging histogram: {name}")
+            for dataset in merged_histograms[data_type]:
+                logger.debug(f"    From dataset: {dataset}")
+                if dataset not in input_files[data_type]:
+                    logger.debug(f"    Dataset {dataset} not found in input files for data type {data_type}. Skipping.")
+                    continue
+                if not merged_histograms[data_type][dataset]:
+                    logger.debug(f"    merged_histograms[{data_type}][{dataset}] is empty. Skipping.")
+                    continue
+                if name not in output_histograms[data_type]:
+                    output_histograms[data_type][name] = merged_histograms[data_type][dataset][name]
+                else:
+                    output_histograms[data_type][name] += merged_histograms[data_type][dataset][name]
+    # output_histograms = merged_histograms
+    # ---------------------------------------------------------------
+    
+
 
     # For debugging, print the structure of the merged histograms.
     logger.debug(f"  Merged histograms structure:")
@@ -284,8 +322,13 @@ def main(cfg) -> None:
                 logger.debug(f"          Variances: {merged_histograms[key][subkey][hist_name].variances()}")
 
     # Save the merged histograms to a pickle file.
-    with open(output_file, "wb") as f:
-        pickle.dump(merged_histograms, f)
+    # Check whether the output file with the merged histograms already exists.
+    if cfg.general.copy_output_on_exit:
+        final_histograms_file = f"{output_dir}/final_histograms.pkl"
+    else:
+        final_histograms_file = f"{run_dir}/final_histograms.pkl"
+    with open(final_histograms_file, "wb") as f:
+        pickle.dump(output_histograms, f)
 
 
     # Print a message about the successful run.
