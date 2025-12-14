@@ -92,20 +92,19 @@ def main(cfg) -> None:
 
     # Note: input_files is a dictionary of the form:
     # {
-    #     'data': {
+    #     'Data': {
     #         'dataset1': [file1, file2, ...],
     #         'dataset2': [file1, file2, ...],
     #         ...
     #     },
-    #     'mc': {
+    #     'RealTau': {
     #         'dataset1': [file1, file2, ...],
     #         'dataset2': [file1, file2, ...],
     #         ...
     #     }
     # }
     input_files = {
-        'data': ds.get_files(ds.main_dir, ds.data),
-        'mc': ds.get_files(ds.main_dir, ds.mc),
+        sample : ds.get_files(ds.main_dir, ds.samples[sample]) for sample in ds.samples
     }
 
     # For each job, prepare the job dictionary and store it in a list.
@@ -113,7 +112,7 @@ def main(cfg) -> None:
 
     # output_files has a similar structure as input_files, but has one more level:
     # {
-    #     'data': {
+    #     'Data': {
     #         'dataset1': {
     #             'file1': [],
     #             'file2': [],
@@ -127,11 +126,11 @@ def main(cfg) -> None:
     # sum of weights before skimming for each input file and dataset.
     output_files = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
 
-    for i, data_type in enumerate(sorted(input_files.keys())):
-        for j, dataset in enumerate(sorted(input_files[data_type].keys())):
+    for i, sample in enumerate(sorted(input_files.keys())):
+        for j, dataset in enumerate(sorted(input_files[sample].keys())):
 
-            logger.info(f"Preparing jobs for dataset {dataset} ({data_type}, {len(input_files[data_type][dataset])} files)...")
-            for k, file in enumerate(sorted(input_files[data_type][dataset])):
+            logger.info(f"Preparing jobs for dataset {dataset} ({sample}, {len(input_files[sample][dataset])} files)...")
+            for k, file in enumerate(sorted(input_files[sample][dataset])):
 
                 # Check the file size.
                 file_size = os.path.getsize(file)
@@ -142,9 +141,9 @@ def main(cfg) -> None:
                     job_name = f"n2h{i}_{j}_{k}_{part}"
                     job = {
                         'job_name': job_name,
-                        'job_dir': f"{run_dir}/{data_type}_{dataset.replace('/', '_')}_{file.split('/')[-1]}_part{part}",
+                        'job_dir': f"{run_dir}/{sample}_{dataset.replace('/', '_')}_{file.split('/')[-1]}_part{part}",
                         'target_dir': output_dir,
-                        'data_type': data_type,
+                        'sample': sample,
                         'copy_output_on_exit': cfg.general.copy_output_on_exit,
                         'file': file,
                         'part': part,
@@ -168,10 +167,10 @@ def main(cfg) -> None:
                     output_file_copied = f"{output_dir}/{os.path.basename(job['job_dir'])}/histograms.pkl"
                     if not cfg.general.copy_output_on_exit and os.path.exists(output_file):
                         logger.debug(f"Output file {output_file} already exists. Skipping job {job_name}.")
-                        output_files[data_type][dataset][file].append(output_file)
+                        output_files[sample][dataset][file].append(output_file)
                     elif cfg.general.copy_output_on_exit and os.path.exists(output_file_copied):
                         logger.debug(f"Output file {output_file_copied} already exists. Skipping job {job_name}.")
-                        output_files[data_type][dataset][file].append(output_file_copied)
+                        output_files[sample][dataset][file].append(output_file_copied)
                     else:
                         logger.info(f"Prepared job {job_name} for submission.")
                         jobs.append(job)
@@ -188,7 +187,7 @@ def main(cfg) -> None:
     # Merge histograms from all jobs.
     # Keep the merged histograms in a dictionary of the form:
     # {
-    #     'data': {
+    #     'Data': {
     #         'dataset1': {
     #             'histogram1': histo,
     #             'histogram2': histo,
@@ -223,25 +222,25 @@ def main(cfg) -> None:
         
         logger.info("Looping over all jobs and all histograms")
         # Do the merging separately for data and mc...
-        for data_type in output_files:
-            logger.debug(f"  data type: {data_type}")
+        for sample in output_files:
+            logger.debug(f"  data type: {sample}")
 
             # ...and for each dataset...
-            for dataset in output_files[data_type]:
+            for dataset in output_files[sample]:
                 logger.debug(f"    dataset: {dataset}")
 
                 # The sum of weights before skimming for the dataset.
                 sum_of_weights_before_skimming = 0.
 
                 # ...and for each input file...
-                for input_file in output_files[data_type][dataset]:
+                for input_file in output_files[sample][dataset]:
                     logger.debug(f"      input file: {input_file}")
 
                     # Retrieve the sum of weights before skimming for the input file.
                     sum_of_weights_before_skimming += get_sum_of_weights_before_skimming(input_file)
 
                     # ...and for each output histogram file corresponding to the input file.
-                    for output_file in output_files[data_type][dataset][input_file]:
+                    for output_file in output_files[sample][dataset][input_file]:
                         logger.debug(f"        output file: {output_file}")
 
                         # Open the histograms pickle file.
@@ -256,18 +255,18 @@ def main(cfg) -> None:
 
                             # Merge the histograms.
                             logger.debug(f"          Merging histograms from the file")
-                            if not merged_histograms[data_type][dataset]:
-                                merged_histograms[data_type][dataset] = d
+                            if not merged_histograms[sample][dataset]:
+                                merged_histograms[sample][dataset] = d
                             else:
                                 for name, histo in d.items():
-                                    merged_histograms[data_type][dataset][name] += histo
+                                    merged_histograms[sample][dataset][name] += histo
 
                 # Normalize the merged histograms corresponding to the dataset by the sum of weights before skimming.
                 # Multiply it by the XS * k-factor * filter efficiency if requested.
-                if data_type != 'data':
+                if sample != 'Data':
                     logger.debug(f"    Normalizing merged histograms for dataset {dataset} by sum of weights before skimming and cross-section")
                     logger.debug(f"      Sum of weights before skimming: {sum_of_weights_before_skimming}")
-                    for name, histo in merged_histograms[data_type][dataset].items():
+                    for name, histo in merged_histograms[sample][dataset].items():
                         xs_weight_function = getattr(ds, cfg.datasets.xs_weight_function, None)
                         if xs_weight_function is not None:
                             logger.debug(f"    xs weight: {xs_weight_function(dataset)}")
@@ -281,30 +280,29 @@ def main(cfg) -> None:
 
     
     # ---------------------------------------------------------------
-    # Merge histograms from each data_type.
-    # Get the histogram names from the first dataset of each data_type.
+    # Merge histograms from each sample.
+    # Get the histogram names from the first dataset of each sample.
     names = n2huff.utils.find_deepest_keys(merged_histograms)
     logger.debug(f"Histogram names to be merged: {names}")
     output_histograms = defaultdict(dict)
 
-    for data_type in merged_histograms:
-        logger.info(f"Merging histograms for data type: {data_type}")
+    for sample in merged_histograms:
+        logger.info(f"Merging histograms for data type: {sample}")
         for name in names:
-            label = "Data" if data_type == 'data' else "RealTau"
-            name = name.format(label)
+            name = name.format(sample)
             logger.info(f"  Merging histogram: {name}")
-            for dataset in merged_histograms[data_type]:
+            for dataset in merged_histograms[sample]:
                 logger.debug(f"    From dataset: {dataset}")
-                if dataset not in input_files[data_type]:
-                    logger.debug(f"    Dataset {dataset} not found in input files for data type {data_type}. Skipping.")
+                if dataset not in input_files[sample]:
+                    logger.debug(f"    Dataset {dataset} not found in input files for data type {sample}. Skipping.")
                     continue
-                if not merged_histograms[data_type][dataset]:
-                    logger.debug(f"    merged_histograms[{data_type}][{dataset}] is empty. Skipping.")
+                if not merged_histograms[sample][dataset]:
+                    logger.debug(f"    merged_histograms[{sample}][{dataset}] is empty. Skipping.")
                     continue
-                if name not in output_histograms[data_type]:
-                    output_histograms[data_type][name] = merged_histograms[data_type][dataset][name]
+                if name not in output_histograms[sample]:
+                    output_histograms[sample][name] = merged_histograms[sample][dataset][name]
                 else:
-                    output_histograms[data_type][name] += merged_histograms[data_type][dataset][name]
+                    output_histograms[sample][name] += merged_histograms[sample][dataset][name]
     # output_histograms = merged_histograms
     # ---------------------------------------------------------------
     

@@ -2,7 +2,7 @@ import awkward as ak
 import n2huff.utils
 
 
-def zll(ttree, akarr, entry_start, entry_stop, data_type, logger):
+def zll(ttree, akarr, entry_start, entry_stop, sample, logger):
 
     logger.info("In the zll selection function")
 

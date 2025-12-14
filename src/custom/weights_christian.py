@@ -1,7 +1,7 @@
 import awkward as ak
 import n2huff.utils
 
-def zll(ttree, akarr, entry_start, entry_stop, data_type, logger):
+def zll(ttree, akarr, entry_start, entry_stop, sample, logger):
 
     logger.info("In the wmunu weight function")
 
@@ -9,7 +9,7 @@ def zll(ttree, akarr, entry_start, entry_stop, data_type, logger):
     weight = ak.Array([1.0] * len(akarr))
 
     # Return weight of 1.0 for data
-    if data_type == 'data':
+    if sample == 'Data':
         logger.info("Data detected, returning weight of 1.0")
         return weight
     
@@ -26,7 +26,7 @@ def zll(ttree, akarr, entry_start, entry_stop, data_type, logger):
     logger.info("Finished wmunu weight function")
     return weight
 
-def xs_weight(ttree, akarr, entry_start, entry_stop, data_type, logger):
+def xs_weight(ttree, akarr, entry_start, entry_stop, sample, logger):
 
     logger.info("In the xs_weight function")
 
@@ -34,7 +34,7 @@ def xs_weight(ttree, akarr, entry_start, entry_stop, data_type, logger):
     weight = ak.Array([1.0] * len(akarr))
 
     # Return weight of 1.0 for data
-    if data_type == 'data':
+    if sample == 'Data':
         logger.info("Data detected, returning weight of 1.0")
         return weight
 

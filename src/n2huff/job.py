@@ -14,7 +14,7 @@ def run_job(
         job_dir: str,
         target_dir: str,
         copy_output_on_exit: bool,
-        data_type: str,
+        sample: str,
         file: str,
         part: int,
         n_parts: int,
@@ -102,23 +102,23 @@ def run_job(
             logger.info("Applying selection function")
             logger.info("cwd: " + os.getcwd())
 
-            mask = getattr(selection_module, analysis_cfg.selection_function)(ttree, akarr, entry_start, entry_stop, data_type, logger)
+            mask = getattr(selection_module, analysis_cfg.selection_function)(ttree, akarr, entry_start, entry_stop, sample, logger)
 
             # Retrieve and call the weight function from custom.weights module
             logger.info("Calculating event weights")
-            weight = getattr(weight_module, analysis_cfg.weight_function)(ttree, akarr, entry_start, entry_stop, data_type, logger)
+            weight = getattr(weight_module, analysis_cfg.weight_function)(ttree, akarr, entry_start, entry_stop, sample, logger)
 
             # Retrieve and call the xs_weight function from custom.weights module
-            if data_type != 'data':
+            if sample != 'Data':
                 xs_weight_function = getattr(weight_module, analysis_cfg.xs_weight_function, None)
                 if xs_weight_function:
                     logger.info("Calculating cross-section weights")
-                    weight = weight * xs_weight_function(ttree, akarr, entry_start, entry_stop, data_type, logger)
+                    weight = weight * xs_weight_function(ttree, akarr, entry_start, entry_stop, sample, logger)
 
             # Load the histogramming module
             logger.info("Filling histograms")
             histo_module = importlib.import_module(histo_cfg.module)
-            histos = getattr(histo_module, histo_cfg.fill_function)(ttree, akarr, mask, weight, entry_start, entry_stop, data_type, logger)
+            histos = getattr(histo_module, histo_cfg.fill_function)(ttree, akarr, mask, weight, entry_start, entry_stop, sample, logger)
 
         # Save the histograms to a pickle file in the job directory.
         logger.info("Saving histograms to pickle file")

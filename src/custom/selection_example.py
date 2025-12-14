@@ -2,7 +2,7 @@ import awkward as ak
 from n2huff.utils import read_vector, read
 
 
-def wmunu(ttree, akarr, entry_start, entry_stop, data_type, logger):
+def wmunu(ttree, akarr, entry_start, entry_stop, sample, logger):
 
     logger.info("In the wmunu selection function")
 
@@ -36,7 +36,7 @@ def wmunu(ttree, akarr, entry_start, entry_stop, data_type, logger):
     logger.info("Finished wmunu selection function")
     return mask
 
-def zmm(ttree, akarr, entry_start, entry_stop, data_type, logger):
+def zmm(ttree, akarr, entry_start, entry_stop, sample, logger):
 
     logger.info("In the zmm selection function")
 
@@ -70,7 +70,7 @@ def zmm(ttree, akarr, entry_start, entry_stop, data_type, logger):
     logger.info("Finished zmm selection function")
     return mask
 
-def mj(ttree, akarr, entry_start, entry_stop, data_type, logger):
+def mj(ttree, akarr, entry_start, entry_stop, sample, logger):
 
     logger.info("In the mj selection function")
 
@@ -91,7 +91,7 @@ def mj(ttree, akarr, entry_start, entry_stop, data_type, logger):
     # mask = mask & (akarr["tau_p4"].pt > 20.0)
 
     # Read the tau + jet T&P trigger matching information
-    if data_type == 'data':
+    if sample == 'Data':
         trig = "HLT_tau25_medium1_tracktwoEF_resurrected"
     else:
         trig = "HLT_tau25_medium1_tracktwo_L1TAU12_resurrected"

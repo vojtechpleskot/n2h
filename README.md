@@ -248,7 +248,7 @@ The function needs to have the following parameters in this order:
 
   - `entry_stop`: index of the first event not to be read from the TTree. The inclusive interval of the events to be read is `[entry_start, entry_stop - 1]`.
 
-  - `data_type`: string indicating the type of the input data. It can be either `data` or `mc`.
+  - `sample`: string indicating the type of the input data. It can be `Data`, `RealTau` etc.
 
   - `logger`: logger object to log messages.
 
@@ -268,7 +268,7 @@ The function needs to have the following parameters in this order:
   - `ttree` and `akarr`: same as above,
   - `mask`: boolean mask returned by the event selection function,
   - `weight`: event weights returned by the weighting function,
-  - `entry_start`, `entry_stop`, `data_type`, and `logger`: same as above.
+  - `entry_start`, `entry_stop`, `sample`, and `logger`: same as above.
 
 The output of the function is a dictionary with the histogram names as keys and the `hist.Hist` histogram objects as values.
 
@@ -278,9 +278,11 @@ The datasets module needs to contain the following:
 
  - A string variable `main_dir` with the main directory where the input datasets are stored.
 
- - List of strings `data`, containing the paths of the individual datasets. The paths are relative to `main_dir`.
+ - Dictionary `samples` with a list of dataset names for each sample.
 
- - List of strings `mc`, containing the paths of the individual datasets. The paths are relative to `main_dir`.
+   - E.g. the list of data datasets is a value corresponding to the key `Data` in the `samples` dictionary. It is a list of strings, containing the paths of the individual datasets. The paths are relative to `main_dir`.
+
+   - Similarly, the list of MC datasets for the real tau subtraction is a value corresponding to the key `RealTau` in the `samples` dictionary.
 
  - Function `get_files(main_dir: str, ds_list: List[str]) -> dict[str, List[str]]` that takes as input the main directory and a list of dataset names (it will be called with `data` and `mc` as arguments), and returns a dictionary with the dataset names as keys and the list of files for each dataset as values.
 

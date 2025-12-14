@@ -3,7 +3,7 @@ import hist
 import n2huff.utils
 import awkward as ak
 
-def fill_histograms(ttree, akarr, mask, weight, entry_start, entry_stop, data_type, logger):
+def fill_histograms(ttree, akarr, mask, weight, entry_start, entry_stop, sample, logger):
 
     logger.info("Starting the fill_histograms function")
     
@@ -65,9 +65,6 @@ def fill_histograms(ttree, akarr, mask, weight, entry_start, entry_stop, data_ty
     # Dictionary to hold histograms
     histos = {}
 
-    # Label Data or RealTau, required by ufftools
-    label = "Data" if data_type == 'data' else "RealTau"
-
     # Loop over all combinations and fill histograms
     logger.info("Filling histograms")
     for id_key, id_mask in id_masks.items():
@@ -75,7 +72,7 @@ def fill_histograms(ttree, akarr, mask, weight, entry_start, entry_stop, data_ty
             for dm_key, dm_mask in dm_masks.items():
                 for pt_key, pt_mask in pt_masks.items():
                     combined_mask = mask & id_mask & dm_mask & pt_mask & trig_mask
-                    hist_name = f"{id_key}_{trig_key}_{label}_{dm_key}_{pt_key}"
+                    hist_name = f"{id_key}_{trig_key}_{sample}_{dm_key}_{pt_key}"
                     h = hist.Hist(hist.axis.Regular(100, 0, 1, label="q/g score"), storage = hist.storage.Weight()).fill(akarr["tau_seed_qg_score"][combined_mask], weight = weight[combined_mask])
                     histos[hist_name] = h
 
