@@ -10,7 +10,7 @@ general:
   erase_existing       : false
   copy_output_on_exit  : false
   max_size             : "0.5G"
-  lumi                 : 1.
+  lumi                 : 140.
 
 analysis:
   selection_module     : custom.selection_example
@@ -34,6 +34,10 @@ datasets:
   module : "custom.datasets_example"
   nominal_ttree : "NOMINAL"
   xs_weight_function : ""
+
+plot:
+  module         : "custom.plotting_example"
+  plot_function  : "plot_data_vs_realtau"
 
 submit:
   scheduler: "slurm"

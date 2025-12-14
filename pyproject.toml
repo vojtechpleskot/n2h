@@ -12,6 +12,9 @@ dependencies = [
     "vector",
     "hist",
     "memory_profiler",
+    "matplotlib",
+    "mplhep",
+    "atlasify",
 ]
 
 [build-system]

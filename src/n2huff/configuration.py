@@ -286,6 +286,23 @@ class LogConfig:
     level : str = field(default = "INFO")
 
 @dataclass
+class PlotConfig:
+    """
+    Configuration of the plotting.
+
+    Attributes
+    ----------
+    module : str
+        The plotting module to be used.
+    plot_function : str
+        The plotting function to be used.
+        It must correspond to a function name defined in the module.
+    """
+
+    module        : str = field(default = "")
+    plot_function : str = field(default = "")
+
+@dataclass
 class Config:
     """
     A dataclass representing the expected configuration schema.
@@ -298,3 +315,4 @@ class Config:
     datasets               : DatasetsConfig = field(default_factory = DatasetsConfig)
     submit                 : SubmitConfig   = field(default_factory = SubmitConfig)
     log                    : LogConfig      = field(default_factory = LogConfig)
+    plot                   : PlotConfig     = field(default_factory = PlotConfig)

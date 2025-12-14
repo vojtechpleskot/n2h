@@ -38,6 +38,7 @@ import os
 import shutil
 import pickle
 from collections import defaultdict
+import custom.plotting_example
 
 # Function needed to pickle defaultdict merged_histograms.
 def create_dd_of_dict():
@@ -351,6 +352,15 @@ def main(cfg) -> None:
         with open(final_histograms_file, "wb") as f:
             pickle.dump(output_histograms, f)
 
+
+    # ---------------------------------------------------------------
+    # Create plots.
+    # ---------------------------------------------------------------
+
+    # Load the plotting module
+    logger.info("Plotting histograms")
+    plot_module = importlib.import_module(cfg.plot.module)
+    getattr(plot_module, cfg.plot.plot_function)(final_histograms_file, output_dir, logger)
 
     # Print a message about the successful run.
     logger.info("n2huff run successfully.")

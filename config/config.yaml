@@ -36,6 +36,10 @@ datasets:
   nominal_ttree : "NOMINAL"
   xs_weight_function : ""
 
+plot:
+  module         : "custom.plotting_example"
+  plot_function  : "plot_data_vs_realtau"
+
 submit:
   scheduler: "local"
   local:
