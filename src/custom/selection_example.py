@@ -43,6 +43,19 @@ def zmm(ttree, akarr, entry_start, entry_stop, sample, logger):
     # Start with a mask that selects all events.
     mask = ak.Array([True] * len(akarr))
 
+    # Tau truth matching for MC.
+    if sample != 'Data':
+        logger.info("Applying tau truth matching for MC")
+        read(ttree, akarr, "tau_matched_isEle" , entry_start, entry_stop)
+        read(ttree, akarr, "tau_matched_isMuon", entry_start, entry_stop)
+        read(ttree, akarr, "tau_matched_isTau" , entry_start, entry_stop)
+        m1 = (akarr["tau_matched_isEle" ] == 1)
+        m2 = (akarr["tau_matched_isMuon"] == 1)
+        m3 = (akarr["tau_matched_isTau" ] == 1)
+        m = m1 | m2
+        m = m | m3
+        mask = mask & m
+
     # # Read the tau 4-vector and convert it to a vector object
     # logger.info("Reading tau 4-vector")
     # read_vector(ttree, akarr, "tau_p4", entry_start, entry_stop)

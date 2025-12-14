@@ -17,6 +17,12 @@ def get_files(main_dir: str, ds_list: List[str]) -> dict[str, List[str]]:
         files[ds] = glob(f"{main_dir}/{ds}/*.root*")
     return files
 
+lumi = {
+  'r13167' : 36646.74, # pb-1
+  'r13144' : 44630.6, # pb-1
+  'r13145' : 58791.6, # pb-1    
+}
+
 samples = {
     "Data" : [
         "user.ilongari.data15_13TeV.periodAllYear.physics_Main.PhysCont.DAOD_PHYS.grp15_v01_p7018_gta233.v00_FT/",

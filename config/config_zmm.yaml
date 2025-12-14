@@ -16,7 +16,7 @@ analysis:
   selection_module     : custom.selection_example
   selection_function   : zmm
   weight_module        : custom.weights_example
-  weight_function      : wmunu
+  weight_function      : zmm
   xs_weight_function   : xs_weight
 
 histo:

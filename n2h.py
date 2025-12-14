@@ -284,8 +284,12 @@ def main(cfg) -> None:
                             histo *= 1.0 / sum_of_weights_before_skimming
 
                         # Also scale by the luminosity.
-                        logger.debug(f"    Scaling histograms by luminosity: {cfg.general.lumi}")
-                        histo *= cfg.general.lumi
+                        lumi_dict = getattr(ds, 'lumi', None)
+                        for rtag in lumi_dict:
+                            if rtag in dataset:
+                                logger.debug(f"    Scaling dataset {dataset} by luminosity: {lumi_dict[rtag]}")
+                                histo *= lumi_dict[rtag]
+                                break
 
         # Save the merged histograms to a pickle file.
         logger.info("Saving merged histograms to file.")
