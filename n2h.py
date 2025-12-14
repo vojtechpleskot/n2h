@@ -107,6 +107,11 @@ def main(cfg) -> None:
         sample : ds.get_files(ds.main_dir, ds.samples[sample]) for sample in ds.samples
     }
 
+
+    # ---------------------------------------------------------------
+    # Prepare and submit jobs.
+    # ---------------------------------------------------------------
+
     # For each job, prepare the job dictionary and store it in a list.
     jobs = []
 
@@ -184,7 +189,10 @@ def main(cfg) -> None:
 
 
 
-    # Merge histograms from all jobs.
+    # ---------------------------------------------------------------
+    # Merge histograms corresponding to each dataset.
+    # ---------------------------------------------------------------
+
     # Keep the merged histograms in a dictionary of the form:
     # {
     #     'Data': {
@@ -278,55 +286,70 @@ def main(cfg) -> None:
                         logger.debug(f"    Scaling histograms by luminosity: {cfg.general.lumi}")
                         histo *= cfg.general.lumi
 
+        # Save the merged histograms to a pickle file.
+        logger.info("Saving merged histograms to file.")
+        with open(merged_histograms_file, "wb") as f:
+            pickle.dump(merged_histograms, f)
+            logger.info("Merged histograms saved successfully.")
     
     # ---------------------------------------------------------------
-    # Merge histograms from each sample.
-    # Get the histogram names from the first dataset of each sample.
-    names = n2huff.utils.find_deepest_keys(merged_histograms)
-    logger.debug(f"Histogram names to be merged: {names}")
-    output_histograms = defaultdict(dict)
-
-    for sample in merged_histograms:
-        logger.info(f"Merging histograms for data type: {sample}")
-        for name in names:
-            name = name.format(sample)
-            logger.info(f"  Merging histogram: {name}")
-            for dataset in merged_histograms[sample]:
-                logger.debug(f"    From dataset: {dataset}")
-                if dataset not in input_files[sample]:
-                    logger.debug(f"    Dataset {dataset} not found in input files for data type {sample}. Skipping.")
-                    continue
-                if not merged_histograms[sample][dataset]:
-                    logger.debug(f"    merged_histograms[{sample}][{dataset}] is empty. Skipping.")
-                    continue
-                if name not in output_histograms[sample]:
-                    output_histograms[sample][name] = merged_histograms[sample][dataset][name]
-                else:
-                    output_histograms[sample][name] += merged_histograms[sample][dataset][name]
-    # output_histograms = merged_histograms
+    # Merge histograms corresponding to each sample.
     # ---------------------------------------------------------------
-    
 
-
-    # For debugging, print the structure of the merged histograms.
-    logger.debug(f"  Merged histograms structure:")
-    for key in sorted(merged_histograms.keys()):
-        logger.debug(f"    {key}:")
-        for subkey in sorted(merged_histograms[key].keys()):
-            logger.debug(f"      {subkey}:")
-            for hist_name in sorted(merged_histograms[key][subkey].keys()):
-                logger.debug(f"        {hist_name}")
-                logger.debug(f"          Values   : {merged_histograms[key][subkey][hist_name].values()}")
-                logger.debug(f"          Variances: {merged_histograms[key][subkey][hist_name].variances()}")
-
-    # Save the merged histograms to a pickle file.
-    # Check whether the output file with the merged histograms already exists.
+    # Prepare the output file name for the final histograms.
     if cfg.general.copy_output_on_exit:
         final_histograms_file = f"{output_dir}/final_histograms.pkl"
     else:
         final_histograms_file = f"{run_dir}/final_histograms.pkl"
-    with open(final_histograms_file, "wb") as f:
-        pickle.dump(output_histograms, f)
+    
+    # Check whether the output file with the merged histograms already exists.
+    # If it exists, load it. Otherwise, create an empty defaultdict and perform the merging.
+    if os.path.exists(final_histograms_file):
+        logger.info(f"Final histograms file {final_histograms_file} already exists. Skipping final merging step.")
+        with open(final_histograms_file, "rb") as f:
+            final_histograms = pickle.load(f)
+            logger.info("Final histograms loaded successfully.")
+    else:
+        # Get the histogram names from the first dataset of each sample.
+        names = n2huff.utils.find_deepest_keys(merged_histograms)
+        logger.debug(f"Histogram names to be merged: {names}")
+        output_histograms = defaultdict(dict)
+
+        for sample in merged_histograms:
+            logger.info(f"Merging histograms for data type: {sample}")
+            for name in names:
+                name = name.format(sample)
+                logger.info(f"  Merging histogram: {name}")
+                for dataset in merged_histograms[sample]:
+                    logger.debug(f"    From dataset: {dataset}")
+                    if dataset not in input_files[sample]:
+                        logger.debug(f"    Dataset {dataset} not found in input files for data type {sample}. Skipping.")
+                        continue
+                    if not merged_histograms[sample][dataset]:
+                        logger.debug(f"    merged_histograms[{sample}][{dataset}] is empty. Skipping.")
+                        continue
+                    if name not in output_histograms[sample]:
+                        output_histograms[sample][name] = merged_histograms[sample][dataset][name]
+                    else:
+                        output_histograms[sample][name] += merged_histograms[sample][dataset][name]
+        # ---------------------------------------------------------------
+        
+
+
+        # For debugging, print the structure of the merged histograms.
+        logger.debug(f"  Final histograms:")
+        for key in sorted(merged_histograms.keys()):
+            logger.debug(f"    {key}:")
+            for subkey in sorted(merged_histograms[key].keys()):
+                logger.debug(f"      {subkey}:")
+                for hist_name in sorted(merged_histograms[key][subkey].keys()):
+                    logger.debug(f"        {hist_name}")
+                    logger.debug(f"          Values   : {merged_histograms[key][subkey][hist_name].values()}")
+                    logger.debug(f"          Variances: {merged_histograms[key][subkey][hist_name].variances()}")
+
+        # Save the merged histograms to a pickle file.
+        with open(final_histograms_file, "wb") as f:
+            pickle.dump(output_histograms, f)
 
 
     # Print a message about the successful run.
