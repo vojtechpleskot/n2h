@@ -13,6 +13,7 @@ def fill_histograms(ttree, akarr, mask, weight, entry_start, entry_stop, sample,
 
     # Read the necessary variables
     n2huff.utils.read(ttree, akarr, "tau_jet_GNTauL_v0prune", entry_start, entry_stop)
+    n2huff.utils.read(ttree, akarr, "tau_jet_GNTauM_v0prune", entry_start, entry_stop)
     n2huff.utils.read(ttree, akarr, "tau_n_charged_tracks", entry_start, entry_stop)
     n2huff.utils.read(ttree, akarr, "tau_seed_qg_score", entry_start, entry_stop)
     n2huff.utils.read(ttree, akarr, "tau_nn_decay_mode", entry_start, entry_stop)
@@ -22,6 +23,17 @@ def fill_histograms(ttree, akarr, mask, weight, entry_start, entry_stop, sample,
     # logger.info(f"tau_n_charged_tracks: {akarr['tau_n_charged_tracks']}")
     # logger.info(f"tau_trigmatch_HLT_mu24_ivarmedium_tau25_mediumRNN_tracktwoMVA_probe_03dRAB_L1MU14FCH: {akarr['tau_trigmatch_HLT_mu24_ivarmedium_tau25_mediumRNN_tracktwoMVA_probe_03dRAB_L1MU14FCH']}")
 
+    # Read trigger matching variables
+    trig_vars = [
+        "tau_trigmatch_HLT_e26_lhtight_ivarloose_tau20_mediumRNN_tracktwoMVA_probe_03dRAB_L1EM22VHI",
+        "tau_trigmatch_HLT_e26_lhtight_ivarloose_tau20_mediumRNN_tracktwoMVA_probe_L1cTAU20M_03dRAB_L1eEM26M",
+        "tau_trigmatch_HLT_g140_loose_tau20_mediumRNN_tracktwoMVA_probe_03dRAB_L1EM22VHI",
+        "tau_trigmatch_HLT_mu24_ivarmedium_tau20_mediumRNN_tracktwoMVA_probe_03dRAB_L1MU14FCH",
+        "tau_trigmatch_HLT_tau20_mediumRNN_tracktwoMVA_probe_j420_pf_ftf_preselj225_03dRAB_L1J100",
+    ]
+    for var in trig_vars:
+        if var in ttree:
+            n2huff.utils.read(ttree, akarr, var, entry_start, entry_stop)
 
     # # Prepare masks for abseta bins
     # eta_masks = [
@@ -45,8 +57,10 @@ def fill_histograms(ttree, akarr, mask, weight, entry_start, entry_stop, sample,
 
     # Prepare masks for ID levels
     id_masks = {
-        'antiLoose' : akarr["tau_jet_GNTauL_v0prune"] == 0,
-        'Loose'     : akarr["tau_jet_GNTauL_v0prune"] == 1,
+        'antiLoose'  : akarr["tau_jet_GNTauL_v0prune"] == 0,
+        'Loose'      : akarr["tau_jet_GNTauL_v0prune"] == 1,
+        'antiMedium' : akarr["tau_jet_GNTauM_v0prune"] == 0,
+        'Medium'     : akarr["tau_jet_GNTauM_v0prune"] == 1,
     }
 
     # Prepare masks for pt bins
@@ -56,9 +70,13 @@ def fill_histograms(ttree, akarr, mask, weight, entry_start, entry_stop, sample,
         pt_masks[f'pt{b[0]}-{b[1]}'] = (akarr["tau_p4"].pt >= b[0]) & (akarr["tau_p4"].pt < b[1])
 
     # Prepare masks for trigger matching
+    # Create the trigger-matching mask as logical OR of all trigger matching variables
+    trig_match_mask = ak.Array([False] * len(akarr))
+    for var in trig_vars:
+        if var in akarr.fields:
+            trig_match_mask = trig_match_mask | (akarr[var] == 1)
     trig_masks = {
-        # "Trig" : (akarr["tau_trigmatch_HLT_mu24_ivarmedium_tau25_mediumRNN_tracktwoMVA_probe_03dRAB_L1MU14FCH"] == 1),
-        "Trig" : ak.Array([True] * len(akarr)), # before the trigger harmonization takes place
+        "Trig" : trig_match_mask,
         "noTrig" : ak.Array([True] * len(akarr)),
     }
 

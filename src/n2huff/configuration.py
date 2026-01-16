@@ -24,6 +24,8 @@ class GeneralConfig:
     ----------
     name : str
         The name of the experiment.
+    region : str
+        The name of the phase space region.
     run_dir : str
         The directory where the jobs will create their output directories and run.
         If not specified, the hydra output directory will be used.
@@ -38,16 +40,14 @@ class GeneralConfig:
         The name of the weight function to be used for event weighting.
     xs_weight_function : Optional[str]
         The name of the cross-section weight function to be used for event weighting.
-    lumi : float
-        The integrated luminosity.
     """
 
     name                   : str           = field(default = "n2h")
+    region                 : str           = field(default = "sr")
     run_dir                : str           = field(default = "")
     erase_existing         : bool          = field(default = False)
     copy_output_on_exit    : bool          = field(default = False)
     max_size               : str           = field(default = "1G")
-    lumi                   : float         = field(default = 1.)
 
 @dataclass
 class AnalysisConfig:

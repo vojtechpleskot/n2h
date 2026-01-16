@@ -1,5 +1,5 @@
 import awkward as ak
-from n2huff.utils import read_vector, read
+from n2huff.utils import read
 
 def wmunu(ttree, akarr, entry_start, entry_stop, sample, logger):
 
@@ -23,10 +23,15 @@ def wmunu(ttree, akarr, entry_start, entry_stop, sample, logger):
     read(ttree, akarr, "NOMINAL_pileup_combined_weight", entry_start, entry_stop)
     weight = weight * akarr["NOMINAL_pileup_combined_weight"]
 
-    # Apply muon trigger scale factor.
+    # # Apply muon trigger scale factor. Run2 version.
+    # logger.info("Reading and applying muon trigger scale factor")
+    # read(ttree, akarr, "muon_0_NOMINAL_MuEffSF_HLT_mu26_ivarmedium_OR_HLT_mu50_QualMedium", entry_start, entry_stop)
+    # weight = weight * akarr["muon_0_NOMINAL_MuEffSF_HLT_mu26_ivarmedium_OR_HLT_mu50_QualMedium"]
+
+    # Apply muon trigger scale factor. Run3 version.
     logger.info("Reading and applying muon trigger scale factor")
-    read(ttree, akarr, "muon_0_NOMINAL_MuEffSF_HLT_mu26_ivarmedium_OR_HLT_mu50_QualMedium", entry_start, entry_stop)
-    weight = weight * akarr["muon_0_NOMINAL_MuEffSF_HLT_mu26_ivarmedium_OR_HLT_mu50_QualMedium"]
+    read(ttree, akarr, "muon_0_NOMINAL_MuEffSF_HLT_mu24_ivarmedium_L1MU14FCH_OR_HLT_mu50_L1MU14FCH_QualMedium", entry_start, entry_stop)
+    weight = weight * akarr["muon_0_NOMINAL_MuEffSF_HLT_mu24_ivarmedium_L1MU14FCH_OR_HLT_mu50_L1MU14FCH_QualMedium"]
 
     # Apply muon0 isolation scale factor.
     logger.info("Reading and applying muon0 isolation scale factor")
@@ -68,10 +73,15 @@ def zmm(ttree, akarr, entry_start, entry_stop, sample, logger):
     read(ttree, akarr, "NOMINAL_pileup_combined_weight", entry_start, entry_stop)
     weight = weight * akarr["NOMINAL_pileup_combined_weight"]
 
-    # Apply muon trigger scale factor.
+    # # Apply muon trigger scale factor. Run2 version.
+    # logger.info("Reading and applying muon trigger scale factor")
+    # read(ttree, akarr, "muon_0_NOMINAL_MuEffSF_HLT_mu26_ivarmedium_OR_HLT_mu50_QualMedium", entry_start, entry_stop)
+    # weight = weight * akarr["muon_0_NOMINAL_MuEffSF_HLT_mu26_ivarmedium_OR_HLT_mu50_QualMedium"]
+
+    # Apply muon trigger scale factor. Run3 version.
     logger.info("Reading and applying muon trigger scale factor")
-    read(ttree, akarr, "muon_0_NOMINAL_MuEffSF_HLT_mu26_ivarmedium_OR_HLT_mu50_QualMedium", entry_start, entry_stop)
-    weight = weight * akarr["muon_0_NOMINAL_MuEffSF_HLT_mu26_ivarmedium_OR_HLT_mu50_QualMedium"]
+    read(ttree, akarr, "muon_0_NOMINAL_MuEffSF_HLT_mu24_ivarmedium_L1MU14FCH_OR_HLT_mu50_L1MU14FCH_QualMedium", entry_start, entry_stop)
+    weight = weight * akarr["muon_0_NOMINAL_MuEffSF_HLT_mu24_ivarmedium_L1MU14FCH_OR_HLT_mu50_L1MU14FCH_QualMedium"]
 
     # Apply muon0 isolation scale factor.
     logger.info("Reading and applying muon0 isolation scale factor")
@@ -114,6 +124,101 @@ def zmm(ttree, akarr, entry_start, entry_stop, sample, logger):
     weight = weight * akarr["muon_1_NOMINAL_MuEffSF_TTVA"]
 
     logger.info("Finished zmm weight function")
+    return weight
+
+def ttbar(ttree, akarr, entry_start, entry_stop, sample, logger):
+
+    logger.info("In the ttbar weight function")
+
+    # Start with all event weights set to 1.0
+    weight = ak.Array([1.0] * len(akarr))
+
+    # Return weight of 1.0 for data
+    if sample == 'Data':
+        logger.info("Data detected, returning weight of 1.0")
+        return weight
+    
+    # Apply the MC event weight
+    logger.info("Reading and applying MC event weight")
+    read(ttree, akarr, "weight_mc", entry_start, entry_stop)
+    weight = weight * akarr["weight_mc"]
+
+    # Apply pileup weight if available
+    logger.info("Reading and applying pileup weight")
+    read(ttree, akarr, "NOMINAL_pileup_combined_weight", entry_start, entry_stop)
+    weight = weight * akarr["NOMINAL_pileup_combined_weight"]
+
+    # Apply electron charge ID scale factor.
+    logger.info("Reading and applying electron charge ID scale factor")
+    read(ttree, akarr, "ele_0_NOMINAL_EleEffSF_ChargeID_TightLLH_d0z0_v13_FCTight_ECIDSloose", entry_start, entry_stop)
+    weight = weight * akarr["ele_0_NOMINAL_EleEffSF_ChargeID_TightLLH_d0z0_v13_FCTight_ECIDSloose"]
+
+    # Apply electron isolation scale factor.
+    logger.info("Reading and applying electron isolation scale factor")
+    read(ttree, akarr, "ele_0_NOMINAL_EleEffSF_Isolation_TightLLH_d0z0_v15_isolTight_VarRad", entry_start, entry_stop)
+    weight = weight * akarr["ele_0_NOMINAL_EleEffSF_Isolation_TightLLH_d0z0_v15_isolTight_VarRad"]
+
+    # Apply electron trigger scale factor.
+    logger.info("Reading and applying electron trigger scale factor")
+    read(ttree, akarr, "ele_0_NOMINAL_EleEffSF_e26_lhtight_ivarloose_L1EM22VHI_OR_e60_lhmedium_L1EM22VHI_OR_e140_lhloose_L1EM22VHI_TightLLH_d0z0_v15_isolTight_VarRad_2022", entry_start, entry_stop)
+    weight = weight * akarr["ele_0_NOMINAL_EleEffSF_e26_lhtight_ivarloose_L1EM22VHI_OR_e60_lhmedium_L1EM22VHI_OR_e140_lhloose_L1EM22VHI_TightLLH_d0z0_v15_isolTight_VarRad_2022"]
+
+    # Apply electron reco track scale factor.
+    logger.info("Reading and applying electron reco track scale factor")
+    read(ttree, akarr, "ele_0_NOMINAL_EleEffSF_offline_RecoTrk", entry_start, entry_stop)
+    weight = weight * akarr["ele_0_NOMINAL_EleEffSF_offline_RecoTrk"]
+
+    # Apply electron id scale factor.
+    logger.info("Reading and applying electron id scale factor")
+    read(ttree, akarr, "ele_0_NOMINAL_EleEffSF_offline_TightLLH_d0z0_v18", entry_start, entry_stop)
+    weight = weight * akarr["ele_0_NOMINAL_EleEffSF_offline_TightLLH_d0z0_v18"]
+
+    # Apply muon0 isolation scale factor.
+    logger.info("Reading and applying muon0 isolation scale factor")
+    read(ttree, akarr, "muon_0_iso_PflowTight_VarRad", entry_start, entry_stop)
+    weight = weight * akarr["muon_0_iso_PflowTight_VarRad"]
+
+    # Apply muon0 ID scale factor.
+    logger.info("Reading and applying muon0 ID scale factor")
+    read(ttree, akarr, "muon_0_id_tight", entry_start, entry_stop)
+    weight = weight * akarr["muon_0_id_tight"]
+
+    # Apply muon0 reco scale factor.
+    logger.info("Reading and applying muon0 reco scale factor")
+    read(ttree, akarr, "muon_0_NOMINAL_MuEffSF_Reco_QualMedium", entry_start, entry_stop)
+    weight = weight * akarr["muon_0_NOMINAL_MuEffSF_Reco_QualMedium"]
+
+    # Apply muon0 TTVA scale factor.
+    logger.info("Reading and applying muon0 TTVA scale factor")
+    read(ttree, akarr, "muon_0_NOMINAL_MuEffSF_TTVA", entry_start, entry_stop)
+    weight = weight * akarr["muon_0_NOMINAL_MuEffSF_TTVA"]
+
+    logger.info("Finished ttbar weight function")
+    return weight
+
+def mj(ttree, akarr, entry_start, entry_stop, sample, logger):
+
+    logger.info("In the mj weight function")
+
+    # Start with all event weights set to 1.0
+    weight = ak.Array([1.0] * len(akarr))
+
+    # Return weight of 1.0 for data
+    if sample == 'Data':
+        logger.info("Data detected, returning weight of 1.0")
+        return weight
+    
+    # Apply the MC event weight
+    logger.info("Reading and applying MC event weight")
+    read(ttree, akarr, "weight_mc", entry_start, entry_stop)
+    weight = weight * akarr["weight_mc"]
+
+    # Apply pileup weight if available
+    logger.info("Reading and applying pileup weight")
+    read(ttree, akarr, "NOMINAL_pileup_combined_weight", entry_start, entry_stop)
+    weight = weight * akarr["NOMINAL_pileup_combined_weight"]
+
+    logger.info("Finished mj weight function")
     return weight
 
 def xs_weight(ttree, akarr, entry_start, entry_stop, sample, logger):

@@ -311,9 +311,6 @@ def main(cfg) -> None:
     # If it exists, load it. Otherwise, create an empty defaultdict and perform the merging.
     if os.path.exists(final_histograms_file):
         logger.info(f"Final histograms file {final_histograms_file} already exists. Skipping final merging step.")
-        with open(final_histograms_file, "rb") as f:
-            final_histograms = pickle.load(f)
-            logger.info("Final histograms loaded successfully.")
     else:
         # Get the histogram names from the first dataset of each sample.
         names = n2huff.utils.find_deepest_keys(merged_histograms)
@@ -355,6 +352,32 @@ def main(cfg) -> None:
         # Save the merged histograms to a pickle file.
         with open(final_histograms_file, "wb") as f:
             pickle.dump(output_histograms, f)
+
+    
+    # ---------------------------------------------------------------
+    # Create the ufftools input file.
+    # ---------------------------------------------------------------
+
+    # Prepare the ufftools file name.
+    if cfg.general.copy_output_on_exit:
+        ufftools_file = f"{output_dir}/config_{cfg.general.region}.yaml"
+    else:
+        ufftools_file = f"{run_dir}/config_{cfg.general.region}.yaml"
+
+    # Load the final histograms.
+    with open(final_histograms_file, "rb") as f:
+        final_histograms = pickle.load(f)
+
+    # Store the name, values, and variances.
+    logger.info(f"Creating ufftools input file: {ufftools_file}")
+    with open(ufftools_file, 'w') as file:
+        for sample, histograms in final_histograms.items():
+            for name in sorted(histograms.keys()):
+                h = histograms[name]
+                file.write(f'{cfg.general.region}_{name}:\n')
+                file.write(f'  values: {h.values().tolist()}\n')
+                file.write(f'  variances: {h.variances().tolist()}\n')
+
 
 
     # ---------------------------------------------------------------

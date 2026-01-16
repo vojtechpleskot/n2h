@@ -2,7 +2,7 @@ from glob import glob
 import uproot
 from typing import List
 
-main_dir = "/work/ucjf-atlas/plesv6am/data_fttf_rel22/zmm/"
+main_dir = "/scratch/ucjf-atlas/plesv6am/ftf/"
 
 def get_sum_of_weights_before_skimming(file: str) -> float:
     output = 0.
@@ -18,9 +18,23 @@ def get_files(main_dir: str, ds_list: List[str]) -> dict[str, List[str]]:
     return files
 
 lumi = {
-  'r13167' : 36646.74, # pb-1
-  'r13144' : 44630.6, # pb-1
-  'r13145' : 58791.6, # pb-1    
+  'r13167' : 36646.74, # 15+16, pb-1
+  'r14859' : 36646.74, # 15+16, pb-1
+
+  'r13144' : 44630.6, # 17, pb-1
+  'r14860' : 44630.6, # 17, pb-1
+  
+  'r13145' : 58791.6, # 18, pb-1
+  'r14861' : 58791.6, # 18, pb-1
+
+  'r14622' : 26328.8, # 22, pb-1
+  'r15540' : 26328.8, # 22, pb-1
+   
+  'r14799' : 25204.3, # 23, pb-1
+  'r15224' : 25204.3, # 23, pb-1
+  'r15530' : 25204.3, # 23, pb-1
+   
+  'r16083': 109400.0, # 24, pb-1
 }
 
 samples = {

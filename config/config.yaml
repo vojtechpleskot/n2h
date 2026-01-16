@@ -7,32 +7,32 @@ log:
 
 general:
   name                 : "n2h"
+  region               : "sr"
   run_dir              : ""
   erase_existing       : false
   copy_output_on_exit  : false
   max_size             : "0.5G"
-  lumi                 : 1.
 
 analysis:
-  selection_module     : custom.selection_christian
-  selection_function   : zll
-  weight_module        : custom.weights_christian
-  weight_function      : zll
+  selection_module     : custom.selection_example
+  selection_function   : zmm
+  weight_module        : custom.weights_example
+  weight_function      : zmm
   xs_weight_function   : xs_weight
 
 histo:
-  module        : "custom.histograms_christian"
+  module        : "custom.histograms_example"
   fill_function : "fill_histograms"
 
 disc_var:
-  name     : "met_sumet"
-  label    : "Sum ET"
+  name     : "tau_seed_qg_score"
+  label    : "q/g tagger score"
   low_edge : 0.0
-  high_edge: 1000.0
+  high_edge: 1.0
   nbins    : 100
 
 datasets:
-  module : "custom.datasets_christian"
+  module : "custom.datasets_example"
   nominal_ttree : "NOMINAL"
   xs_weight_function : ""
 
@@ -41,7 +41,7 @@ plot:
   plot_function  : "plot_data_vs_realtau"
 
 submit:
-  scheduler: "local"
+  scheduler: "slurm"
   local:
     max_jobs: 1
   slurm:
