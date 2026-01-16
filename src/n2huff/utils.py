@@ -4,6 +4,17 @@ import logging
 from typing import Optional
 import pickle
 
+# Define data periods by run number ranges.
+data_periods = { 
+    15 : [266904, 284484],
+    16 : [297730, 311481],
+    17 : [324320, 341649],
+    18 : [341650, 427881],
+    22 : [427882, 450359],
+    23 : [450360, 456750],
+    24 : [473235, 1000000000],
+}
+
 def read_vector(ttree, akarr, var, entry_start, entry_stop):
 
     # Do nothing if the variable is already in the akarr dictionary.
