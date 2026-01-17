@@ -13,40 +13,9 @@ def wmunu(ttree, akarr, entry_start, entry_stop, sample, logger):
         logger.info("Data detected, returning weight of 1.0")
         return weight
     
-    # Apply the MC event weight
-    logger.info("Reading and applying MC event weight")
-    read(ttree, akarr, "weight_mc", entry_start, entry_stop)
-    weight = weight * akarr["weight_mc"]
-
-    # Apply pileup weight if available
-    logger.info("Reading and applying pileup weight")
-    read(ttree, akarr, "NOMINAL_pileup_combined_weight", entry_start, entry_stop)
-    weight = weight * akarr["NOMINAL_pileup_combined_weight"]
-
-    # # Apply muon trigger scale factor. Run2 version.
-    # logger.info("Reading and applying muon trigger scale factor")
-    # read(ttree, akarr, "muon_0_NOMINAL_MuEffSF_HLT_mu26_ivarmedium_OR_HLT_mu50_QualMedium", entry_start, entry_stop)
-    # weight = weight * akarr["muon_0_NOMINAL_MuEffSF_HLT_mu26_ivarmedium_OR_HLT_mu50_QualMedium"]
-
-    # Apply muon trigger scale factor. Run3 version.
-    logger.info("Reading and applying muon trigger scale factor")
-    read(ttree, akarr, "muon_0_NOMINAL_MuEffSF_HLT_mu24_ivarmedium_L1MU14FCH_OR_HLT_mu50_L1MU14FCH_QualMedium", entry_start, entry_stop)
-    weight = weight * akarr["muon_0_NOMINAL_MuEffSF_HLT_mu24_ivarmedium_L1MU14FCH_OR_HLT_mu50_L1MU14FCH_QualMedium"]
-
-    # Apply muon0 isolation scale factor.
-    logger.info("Reading and applying muon0 isolation scale factor")
-    read(ttree, akarr, "muon_0_NOMINAL_MuEffSF_IsoTight_VarRad", entry_start, entry_stop)
-    weight = weight * akarr["muon_0_NOMINAL_MuEffSF_IsoTight_VarRad"]
-
-    # Apply muon0 reco scale factor.
-    logger.info("Reading and applying muon0 reco scale factor")
-    read(ttree, akarr, "muon_0_NOMINAL_MuEffSF_TTVA", entry_start, entry_stop)
-    weight = weight * akarr["muon_0_NOMINAL_MuEffSF_TTVA"]
-
-    # Apply muon0 TTVA scale factor.
-    logger.info("Reading and applying muon0 TTVA scale factor")
-    read(ttree, akarr, "muon_0_NOMINAL_MuEffSF_TTVA", entry_start, entry_stop)
-    weight = weight * akarr["muon_0_NOMINAL_MuEffSF_TTVA"]
+    # Apply the weights.
+    weight = weight * basic_weight      (ttree, akarr, entry_start, entry_stop, sample, logger)
+    weight = weight * muon_scale_factors(ttree, akarr, entry_start, entry_stop, sample, logger, muons = [0], trigger = True)
 
     logger.info("Finished wmunu weight function")
     return weight
@@ -63,6 +32,7 @@ def zmm(ttree, akarr, entry_start, entry_stop, sample, logger):
         logger.info("Data detected, returning weight of 1.0")
         return weight
     
+    # Apply the weights.
     weight = weight * basic_weight      (ttree, akarr, entry_start, entry_stop, sample, logger)
     weight = weight * muon_scale_factors(ttree, akarr, entry_start, entry_stop, sample, logger, muons = [0, 1], trigger = True)
 
@@ -81,60 +51,14 @@ def ttbar(ttree, akarr, entry_start, entry_stop, sample, logger):
         logger.info("Data detected, returning weight of 1.0")
         return weight
     
-    # Apply the MC event weight
-    logger.info("Reading and applying MC event weight")
-    read(ttree, akarr, "weight_mc", entry_start, entry_stop)
-    weight = weight * akarr["weight_mc"]
+    # Basic weights.
+    weight = weight * basic_weight      (ttree, akarr, entry_start, entry_stop, sample, logger)
 
-    # Apply pileup weight if available
-    logger.info("Reading and applying pileup weight")
-    read(ttree, akarr, "NOMINAL_pileup_combined_weight", entry_start, entry_stop)
-    weight = weight * akarr["NOMINAL_pileup_combined_weight"]
+    # Electron scale factors.
+    weight = weight * electron_scale_factors(ttree, akarr, entry_start, entry_stop, sample, logger, electrons = [0], trigger = True)
 
-    # Apply electron charge ID scale factor.
-    logger.info("Reading and applying electron charge ID scale factor")
-    read(ttree, akarr, "ele_0_NOMINAL_EleEffSF_ChargeID_TightLLH_d0z0_v13_FCTight_ECIDSloose", entry_start, entry_stop)
-    weight = weight * akarr["ele_0_NOMINAL_EleEffSF_ChargeID_TightLLH_d0z0_v13_FCTight_ECIDSloose"]
-
-    # Apply electron isolation scale factor.
-    logger.info("Reading and applying electron isolation scale factor")
-    read(ttree, akarr, "ele_0_NOMINAL_EleEffSF_Isolation_TightLLH_d0z0_v15_isolTight_VarRad", entry_start, entry_stop)
-    weight = weight * akarr["ele_0_NOMINAL_EleEffSF_Isolation_TightLLH_d0z0_v15_isolTight_VarRad"]
-
-    # Apply electron trigger scale factor.
-    logger.info("Reading and applying electron trigger scale factor")
-    read(ttree, akarr, "ele_0_NOMINAL_EleEffSF_e26_lhtight_ivarloose_L1EM22VHI_OR_e60_lhmedium_L1EM22VHI_OR_e140_lhloose_L1EM22VHI_TightLLH_d0z0_v15_isolTight_VarRad_2022", entry_start, entry_stop)
-    weight = weight * akarr["ele_0_NOMINAL_EleEffSF_e26_lhtight_ivarloose_L1EM22VHI_OR_e60_lhmedium_L1EM22VHI_OR_e140_lhloose_L1EM22VHI_TightLLH_d0z0_v15_isolTight_VarRad_2022"]
-
-    # Apply electron reco track scale factor.
-    logger.info("Reading and applying electron reco track scale factor")
-    read(ttree, akarr, "ele_0_NOMINAL_EleEffSF_offline_RecoTrk", entry_start, entry_stop)
-    weight = weight * akarr["ele_0_NOMINAL_EleEffSF_offline_RecoTrk"]
-
-    # Apply electron id scale factor.
-    logger.info("Reading and applying electron id scale factor")
-    read(ttree, akarr, "ele_0_NOMINAL_EleEffSF_offline_TightLLH_d0z0_v18", entry_start, entry_stop)
-    weight = weight * akarr["ele_0_NOMINAL_EleEffSF_offline_TightLLH_d0z0_v18"]
-
-    # Apply muon0 isolation scale factor.
-    logger.info("Reading and applying muon0 isolation scale factor")
-    read(ttree, akarr, "muon_0_iso_PflowTight_VarRad", entry_start, entry_stop)
-    weight = weight * akarr["muon_0_iso_PflowTight_VarRad"]
-
-    # Apply muon0 ID scale factor.
-    logger.info("Reading and applying muon0 ID scale factor")
-    read(ttree, akarr, "muon_0_id_tight", entry_start, entry_stop)
-    weight = weight * akarr["muon_0_id_tight"]
-
-    # Apply muon0 reco scale factor.
-    logger.info("Reading and applying muon0 reco scale factor")
-    read(ttree, akarr, "muon_0_NOMINAL_MuEffSF_Reco_QualMedium", entry_start, entry_stop)
-    weight = weight * akarr["muon_0_NOMINAL_MuEffSF_Reco_QualMedium"]
-
-    # Apply muon0 TTVA scale factor.
-    logger.info("Reading and applying muon0 TTVA scale factor")
-    read(ttree, akarr, "muon_0_NOMINAL_MuEffSF_TTVA", entry_start, entry_stop)
-    weight = weight * akarr["muon_0_NOMINAL_MuEffSF_TTVA"]
+    # Muon scale factors.
+    weight = weight * muon_scale_factors(ttree, akarr, entry_start, entry_stop, sample, logger, muons = [0])
 
     logger.info("Finished ttbar weight function")
     return weight
@@ -246,12 +170,15 @@ def muon_scale_factors(ttree, akarr, entry_start, entry_stop, sample, logger,
 
     # Apply the period-dependent trigger scale factors
     if trigger:
+
         logger.info("Applying period-dependent trigger scale factors")
         w_trig = ak.Array([1.0] * len(akarr))
         logger.info("Reading run_number")
         read(ttree, akarr, "run_number", entry_start, entry_stop)
+
         for per in data_periods:
             m_run = (akarr["run_number"] >= data_periods[per][0]) & (akarr["run_number"] <= data_periods[per][1])
+
             if per == 15:
                 var_name = "muon_0_NOMINAL_MuEffSF_HLT_mu20_iloose_L1MU15_OR_HLT_mu40_QualMedium"
             elif per in [16, 17, 18]:
@@ -260,15 +187,20 @@ def muon_scale_factors(ttree, akarr, entry_start, entry_stop, sample, logger,
                 var_name = "muon_0_NOMINAL_MuEffSF_HLT_mu24_ivarmedium_L1MU14FCH_OR_HLT_mu50_L1MU14FCH_QualMedium"
             else:
                 var_name = None
+
             logger.info(f"Reading trigger scale factor for period {per}: {var_name}")
             try:
                 read(ttree, akarr, var_name, entry_start, entry_stop)
                 w_trig = w_trig * ak.where(m_run, akarr[var_name], 1.0)
             except:
                 pass
+
+        # Finally, apply the scale factor.
+        weight = weight * w_trig
             
-    # Apply muon isolation, reco, and TTVA scale factors. Run3 version.
-    for imuon in [0, 1]:
+    # Apply muon isolation, reco, and TTVA scale factors.
+    # Run 2 and 3 versions are the same for these.
+    for imuon in muons:
         # Isolation.
         logger.info("Reading and applying muon isolation scale factors")
         read(ttree, akarr, f"muon_{imuon}_NOMINAL_MuEffSF_IsoTight_VarRad", entry_start, entry_stop)
@@ -282,9 +214,80 @@ def muon_scale_factors(ttree, akarr, entry_start, entry_stop, sample, logger,
         read(ttree, akarr, f"muon_{imuon}_NOMINAL_MuEffSF_TTVA", entry_start, entry_stop)
         weight = weight * akarr[f"muon_{imuon}_NOMINAL_MuEffSF_TTVA"]
 
-    # muon_0_NOMINAL_MuEffSF_HLT_mu20_iloose_L1MU15_OR_HLT_mu40_QualMedium
-    # muon_0_NOMINAL_MuEffSF_HLT_mu26_ivarmedium_OR_HLT_mu50_QualMedium
-
-
     logger.info("Finished muon_scale_factors function")
+    return weight
+
+def electron_scale_factors(ttree, akarr, entry_start, entry_stop, sample, logger,
+                           electrons = [0], trigger = None):
+    """
+    Apply electron scale factors for the specified electrons.
+
+    Parameters
+    ----------
+    electrons : List[int]
+        List of electron indices to apply scale factors for.
+        Set it to [0] to apply only for the leading electron,
+        [1] for the subleading electron, or [0, 1] for both.
+    trigger : Optional[bool]
+        If True, apply trigger scale factor for the leading electron.
+        Otherwise, do not apply any trigger scale factor.
+    """
+
+    logger.info("In the electron_scale_factors function")
+
+    # Start with all event weights set to 1.0
+    weight = ak.Array([1.0] * len(akarr))
+
+    # Apply the period-dependent trigger scale factors
+    if trigger:
+
+        logger.info("Applying period-dependent trigger scale factors")
+        w_trig = ak.Array([1.0] * len(akarr))
+        logger.info("Reading run_number")
+        read(ttree, akarr, "run_number", entry_start, entry_stop)
+
+        for per in data_periods:
+            m_run = (akarr["run_number"] >= data_periods[per][0]) & (akarr["run_number"] <= data_periods[per][1])
+
+            if per == 15:
+                var_name = "ele_0_NOMINAL_EleEffSF_e26_lhtight_ivarloose_L1EM22VHI_OR_e60_lhmedium_L1EM22VHI_OR_e140_lhloose_L1EM22VHI_TightLLH_d0z0_v15_isolTight_VarRad_2022"
+            elif per in [16, 17, 18]:
+                var_name = "ele_0_NOMINAL_EleEffSF_e26_lhtight_ivarloose_L1EM22VHI_OR_e60_lhmedium_L1EM22VHI_OR_e140_lhloose_L1EM22VHI_TightLLH_d0z0_v15_isolTight_VarRad_2022"
+            elif per in [22, 23, 24]:
+                var_name = "ele_0_NOMINAL_EleEffSF_e26_lhtight_ivarloose_L1EM22VHI_OR_e60_lhmedium_L1EM22VHI_OR_e140_lhloose_L1EM22VHI_TightLLH_d0z0_v15_isolTight_VarRad_2022"
+            else:
+                var_name = None
+
+            logger.info(f"Reading trigger scale factor for period {per}: {var_name}")
+            try:
+                read(ttree, akarr, var_name, entry_start, entry_stop)
+                w_trig = w_trig * ak.where(m_run, akarr[var_name], 1.0)
+            except:
+                pass
+        # Finally, apply the scale factor.
+        weight = weight * w_trig
+
+    for iel in electrons:
+
+        # Apply electron charge ID scale factor.
+        logger.info("Reading and applying electron charge ID scale factor")
+        read(ttree, akarr, f"ele_{iel}_NOMINAL_EleEffSF_ChargeID_TightLLH_d0z0_v13_FCTight_ECIDSloose", entry_start, entry_stop)
+        weight = weight * akarr[f"ele_{iel}_NOMINAL_EleEffSF_ChargeID_TightLLH_d0z0_v13_FCTight_ECIDSloose"]
+
+        # Apply electron isolation scale factor.
+        logger.info("Reading and applying electron isolation scale factor")
+        read(ttree, akarr, f"ele_{iel}_NOMINAL_EleEffSF_Isolation_TightLLH_d0z0_v15_isolTight_VarRad", entry_start, entry_stop)
+        weight = weight * akarr[f"ele_{iel}_NOMINAL_EleEffSF_Isolation_TightLLH_d0z0_v15_isolTight_VarRad"]
+
+        # Apply electron reco track scale factor.
+        logger.info("Reading and applying electron reco track scale factor")
+        read(ttree, akarr, f"ele_{iel}_NOMINAL_EleEffSF_offline_RecoTrk", entry_start, entry_stop)
+        weight = weight * akarr[f"ele_{iel}_NOMINAL_EleEffSF_offline_RecoTrk"]
+
+        # Apply electron id scale factor.
+        logger.info("Reading and applying electron id scale factor")
+        read(ttree, akarr, f"ele_{iel}_NOMINAL_EleEffSF_offline_TightLLH_d0z0_v18", entry_start, entry_stop)
+        weight = weight * akarr[f"ele_{iel}_NOMINAL_EleEffSF_offline_TightLLH_d0z0_v18"]
+
+    logger.info("Finished electron_scale_factors function")
     return weight

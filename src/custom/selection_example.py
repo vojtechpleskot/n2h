@@ -187,9 +187,91 @@ def muon_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
         read(ttree, akarr, f"muon_{imu}_iso_Tight_VarRad", entry_start, entry_stop)
         mask = mask & (akarr[f"muon_{imu}_iso_Tight_VarRad"] == 1)
 
-    logger.info("Finished muon_selection selection function")
+    logger.info("Finished muon_selection function")
     return mask
 
+
+def electron_trigger(ttree, akarr, entry_start, entry_stop, sample, logger):
+
+    logger.info("In the electron_trigger selection function")
+    mask = ak.Array([False] * len(akarr))
+
+    # Single electron trigger specifications for each data period.
+    GeV = 1.
+    pt_min = { 
+        15:      25*GeV,
+        16:      27*GeV,
+        17:      27*GeV,
+        18:      27*GeV,
+        22:      27*GeV,
+        23:      27*GeV,
+        24:      27*GeV,
+
+    }
+
+    triggers = {
+        15:     ['ele_0_ele_trigmatch_HLT_e24_lhmedium_L1EM20VH', 'ele_0_ele_trigmatch_HLT_e60_lhmedium_nod0', 'ele_0_ele_trigmatch_HLT_e140_lhloose_nod0'],
+        16:     ['ele_0_ele_trigmatch_HLT_e26_lhtight_nod0_ivarloose', 'ele_0_ele_trigmatch_HLT_e60_lhmedium_nod0', 'ele_0_ele_trigmatch_HLT_e140_lhloose_nod0'],
+        17:     ['ele_0_ele_trigmatch_HLT_e26_lhtight_nod0_ivarloose', 'ele_0_ele_trigmatch_HLT_e60_lhmedium_nod0', 'ele_0_ele_trigmatch_HLT_e140_lhloose_nod0'],
+        18:     ['ele_0_ele_trigmatch_HLT_e26_lhtight_nod0_ivarloose', 'ele_0_ele_trigmatch_HLT_e60_lhmedium_nod0', 'ele_0_ele_trigmatch_HLT_e140_lhloose_nod0'],
+        22:     ['ele_0_ele_trigmatch_HLT_e26_lhtight_ivarloose_L1eEM26M'],
+        23:     ['ele_0_ele_trigmatch_HLT_e26_lhtight_ivarloose_L1eEM26M'],
+        24:     ['ele_0_ele_trigmatch_HLT_e26_lhtight_ivarloose_L1eEM26M'],
+    }
+
+    # Read the electron 4-vector and convert it to a vector object
+    logger.info("Reading electron 4-vector")
+    read_vector(ttree, akarr, "ele_0_p4", entry_start, entry_stop)
+
+    # Read run number
+    logger.info("Reading run number")
+    read(ttree, akarr, "run_number", entry_start, entry_stop)
+
+    # Apply the period-dependent trigger selections
+    for per in data_periods:
+        m_pt   = akarr["ele_0_p4"].pt > pt_min[per]
+        m_run  = (akarr["run_number"] >= data_periods[per][0]) & (akarr["run_number"] <= data_periods[per][1])
+        m_trig = ak.Array([False] * len(akarr))
+        for trig in triggers[per]:
+            if trig in ttree.keys():
+                logger.info(f"Reading trigger matching information: {trig}")
+                read(ttree, akarr, trig, entry_start, entry_stop)
+                m_trig = m_trig | (akarr[trig] == 1)
+        # Combine the masks
+        m_period = m_pt & m_run & m_trig
+        # The final mask is the OR of all periods
+        mask = mask | m_period
+
+    logger.info("Finished electron_trigger selection function")
+    return mask
+
+
+def electron_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
+                       electrons = [0]):
+    """
+    Electron ID and isolation selection function.
+    
+    Parameters
+    ----------
+    electrons : List[int]
+        List of electron indices to apply the selection to.
+    """
+
+    logger.info("In the electron_selection function")
+
+    # Start with a mask that selects all events.
+    mask = ak.Array([True] * len(akarr))
+
+    # Electron ID and isolation
+    logger.info("Reading electron ID and isolation and applying selections")
+    for iel in electrons:
+        read(ttree, akarr, f"ele_{iel}_id_tight", entry_start, entry_stop)
+        mask = mask & (akarr[f"ele_{iel}_id_tight"] == 1)
+        read(ttree, akarr, f"ele_{iel}_iso_Tight_VarRad", entry_start, entry_stop)
+        mask = mask & (akarr[f"ele_{iel}_iso_Tight_VarRad"] == 1)
+
+    logger.info("Finished electron_selection function")
+    return mask
 
 def wmunu(ttree, akarr, entry_start, entry_stop, sample, logger):
 
@@ -198,28 +280,28 @@ def wmunu(ttree, akarr, entry_start, entry_stop, sample, logger):
     # Start with a mask that selects all events.
     mask = ak.Array([True] * len(akarr))
 
-    # Read the tau 4-vector and convert it to a vector object
-    logger.info("Reading tau 4-vector")
-    read_vector(ttree, akarr, "tau_p4", entry_start, entry_stop)
+    mask = mask & basic_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
+                                  n_e = 0, n_mu = 1, n_ph = 0, n_tau = 1,
+                                  eveto = 't', truth_match = 1)
 
-    # Require exactly one muon in the event.
-    logger.info("Reading number of muons and applying selection")
-    read(ttree, akarr, "n_muons", entry_start, entry_stop)
-    mask = mask & (akarr["n_muons"] == 1)
+    # Apply muon trigger selection
+    mask = mask & muon_trigger(ttree, akarr, entry_start, entry_stop, sample, logger)
 
-    # Require opposite sign between tau and muon.
+    # Apply muon ID and isolation selections
+    mask = mask & muon_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
+                                 muons = [0])
+
+    # Same sign of the tau and the muon.
     logger.info("Reading muon and tau charges and applying selection")
     read(ttree, akarr, "muon_0_q", entry_start, entry_stop)
     read(ttree, akarr, "tau_q", entry_start, entry_stop)
     mask = mask & (akarr["muon_0_q"] * akarr["tau_q"] > 0)
 
-    # Require tau pT > 20 GeV.
-    logger.info("Applying tau pT > 20 GeV selection")
-    mask = mask & (akarr["tau_p4"].pt > 20.0)
-
-    # Apply tau truth matching for MC.
-    if sample != 'Data':
-        mask = mask & truth_matching(ttree, akarr, entry_start, entry_stop, sample, logger)
+    # Delta R(muon, tau) > 0.4
+    logger.info("Calculating Delta R between muon and tau and applying selection")
+    read_vector(ttree, akarr, "muon_0_p4", entry_start, entry_stop)
+    read_vector(ttree, akarr, "tau_p4", entry_start, entry_stop)
+    mask = mask & (akarr["tau_p4"].deltaR(akarr["muon_0_p4"]) > 0.4)
 
     logger.info("Finished wmunu selection function")
     return mask
@@ -270,14 +352,36 @@ def ttbar(ttree, akarr, entry_start, entry_stop, sample, logger):
     # Start with a mask that selects all events.
     mask = ak.Array([True] * len(akarr))
 
-    # Require tau seed JVT > 0.8.
-    logger.info("Reading tau_seed_jvt and applying selection")
-    read(ttree, akarr, "tau_seed_jvt", entry_start, entry_stop)
-    mask = mask & (akarr["tau_seed_jvt"] > 0.8)
+    mask = mask & basic_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
+                                  n_e = 1, n_mu = 1, n_ph = 0, n_tau = 1,
+                                  eveto = 't', jvt = 'h', truth_match = 1)
 
-    # Apply tau truth matching for MC.
-    if sample != 'Data':
-        mask = mask & truth_matching(ttree, akarr, entry_start, entry_stop, sample, logger)
+    # Electron trigger
+    mask = mask & electron_trigger(ttree, akarr, entry_start, entry_stop, sample, logger)
+
+    # Electron ID and isolation
+    mask = mask & electron_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
+                                     electrons = [0])
+    
+    # Muon ID and isolation selections
+    mask = mask & muon_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
+                                 muons = [0])
+    
+    # Muon pT > 10 GeV
+    logger.info("Reading muon 0 4-vector")
+    read_vector(ttree, akarr, "muon_0_p4", entry_start, entry_stop)
+    mask = mask & (akarr["muon_0_p4"].pt > 10.0)
+
+    # Opposite sign between the electron and muon
+    logger.info("Reading muon and electron charges and applying opposite sign selection")
+    read(ttree, akarr, "muon_0_q", entry_start, entry_stop)
+    read(ttree, akarr, "ele_0_q", entry_start, entry_stop)
+    mask = mask & (akarr["muon_0_q"] * akarr["ele_0_q"] < 0)
+
+    # Number of b-jets >= 1
+    logger.info("Reading number of b-jets and applying n_b >= 1 selection")
+    read(ttree, akarr, "n_bjets_GN2v01_FixedCutBEff_85", entry_start, entry_stop)
+    mask = mask & (akarr["n_bjets_GN2v01_FixedCutBEff_85"] >= 1)
 
     logger.info("Finished ttbar selection function")
     return mask
