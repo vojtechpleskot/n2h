@@ -190,7 +190,6 @@ def muon_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
     logger.info("Finished muon_selection function")
     return mask
 
-
 def electron_trigger(ttree, akarr, entry_start, entry_stop, sample, logger):
 
     logger.info("In the electron_trigger selection function")
@@ -206,7 +205,6 @@ def electron_trigger(ttree, akarr, entry_start, entry_stop, sample, logger):
         22:      27*GeV,
         23:      27*GeV,
         24:      27*GeV,
-
     }
 
     triggers = {
@@ -245,7 +243,6 @@ def electron_trigger(ttree, akarr, entry_start, entry_stop, sample, logger):
     logger.info("Finished electron_trigger selection function")
     return mask
 
-
 def electron_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
                        electrons = [0]):
     """
@@ -272,6 +269,120 @@ def electron_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
 
     logger.info("Finished electron_selection function")
     return mask
+
+def jet_trigger(ttree, akarr, entry_start, entry_stop, sample, logger):
+
+    logger.info("In the jet_trigger selection function")
+    mask = ak.Array([False] * len(akarr))
+
+    # Single jet trigger specifications for each data period.
+    GeV = 1.
+    pt_min = { 
+        15:      445. * GeV, 
+        16:      445. * GeV,
+        17:      470. * GeV,
+        18:      470. * GeV,
+        # 22:      525. * GeV,
+        # 23:      525. * GeV,
+        # 24:      525. * GeV,
+        22:      470. * GeV,
+        23:      470. * GeV,
+        24:      470. * GeV,
+    }
+
+    triggers = {
+        15:     ['HLT_j380'],
+        16:     ['HLT_j380'],
+        17:     ['HLT_j420'],
+        18:     ['HLT_j420'],
+        22:     ['HLT_j420_pf_ftf_preselj225_L1J100'],
+        23:     ['HLT_j420_pf_ftf_preselj225_L1J100'],
+        24:     ['HLT_j400_pf_ftf_preselj225_L1jJ160'],
+    }
+
+    # Read the jet 4-vector and convert it to a vector object
+    logger.info("Reading jet 4-vectors")
+    read_vector(ttree, akarr, "jets_p4", entry_start, entry_stop)
+    # Get the leading jet
+    j0 = ak.pad_none(akarr["jets_p4"], target = 1, axis = 1)[:,0]
+
+    # Read run number
+    logger.info("Reading run number")
+    read(ttree, akarr, "run_number", entry_start, entry_stop)
+
+    # Apply the period-dependent trigger selections
+    for per in data_periods:
+        m_pt   = ak.fill_none(j0.pt > pt_min[per], False)
+        m_run  = (akarr["run_number"] >= data_periods[per][0]) & (akarr["run_number"] <= data_periods[per][1])
+        m_trig = ak.Array([False] * len(akarr))
+        for trig in triggers[per]:
+            if trig in ttree.keys():
+                logger.info(f"Reading trigger matching information: {trig}")
+                read(ttree, akarr, trig, entry_start, entry_stop)
+                m_trig = m_trig | (akarr[trig] == 1)
+        # Combine the masks
+        m_period = m_pt & m_run & m_trig
+        # The final mask is the OR of all periods
+        mask = mask | m_period
+
+    logger.info("Finished jet_trigger selection function")
+    return mask
+
+def mj_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
+                 jvt = None):
+    """
+    mj selection criteria.
+    """
+
+    logger.info("In the mj_selection function")
+
+    # Start with a mask that selects all events.
+    mask = ak.Array([True] * len(akarr))
+
+    # Basic selection
+    mask = mask & basic_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
+                                  n_e = 0, n_mu = 0, n_ph = 0, n_tau = 1, n_b = 0,
+                                  eveto = 't', jvt = jvt, truth_match = 1)
+    
+    # Jet trigger selection
+    mask = mask & jet_trigger(ttree, akarr, entry_start, entry_stop, sample, logger)
+
+    # Get the 4-momenta of leading and subleading jets
+    logger.info("Getting leading and subleading jet 4-vectors")
+    read_vector(ttree, akarr, 'jets_p4', entry_start = 0, entry_stop = len(akarr))
+    p4 = ak.pad_none(akarr["jets_p4"], target = 3, axis = 1) # Pad to ensure at least 3 jets
+    j0 = p4[:,0]
+    j1 = p4[:,1]
+    j2 = p4[:,2]
+
+    # At least two jets in the event
+    logger.info("Applying n_jets >= 2 selection")
+    mask = mask & (ak.count(p4, axis = 1) >= 2) # Unlike ak.num, this counts only non-None entries
+
+    # Absolute eta of both jets < 3.0
+    logger.info("Applying |eta| < 3.0 selection for leading and subleading jets")
+    mask = mask & ak.fill_none(abs(j0.eta) < 3.0, False)
+    mask = mask & ak.fill_none(abs(j1.eta) < 3.0, False)
+
+    # Delta phi between the two jets > 2.7
+    logger.info("Applying Delta phi > 2.7 selection between leading and subleading jets")
+    mask = mask & ak.fill_none(j0.deltaphi(j1) > 2.7, False)
+
+    # Relative tau pt cut
+    logger.info("Reading tau 4-vector and applying the relative pt cut")
+    read_vector(ttree, akarr, "tau_p4", entry_start, entry_stop)
+    mask = mask & ak.fill_none(akarr["tau_p4"].pt < (j0.pt + j1.pt) / 8., False)
+
+    # Two jets OR third jet pt < tau pt
+    logger.info("Applying two jets OR third jet pt < tau pt selection")
+    m_2j = ak.count(p4, axis = 1) == 2
+    m_j3 = ak.fill_none(j2.pt < akarr["tau_p4"].pt, False)
+    mask = mask & (m_2j | m_j3)
+
+    logger.info("Finished mj_selection function")
+    return mask
+
+
 
 def wmunu(ttree, akarr, entry_start, entry_stop, sample, logger):
 
@@ -390,26 +501,8 @@ def mjh(ttree, akarr, entry_start, entry_stop, sample, logger):
 
     logger.info("In the mjh selection function")
 
-    # Start with a mask that selects all events.
-    mask = ak.Array([True] * len(akarr))
-
-    # Require tau seed JVT > 0.8.
-    logger.info("Reading tau_seed_jvt and applying selection")
-    read(ttree, akarr, "tau_seed_jvt", entry_start, entry_stop)
-    mask = mask & (akarr["tau_seed_jvt"] > 0.8)
-
-    # Apply tau truth matching for MC.
-    if sample != 'Data':
-        mask = mask & truth_matching(ttree, akarr, entry_start, entry_stop, sample, logger)
-
-    # # Read the tau + jet T&P trigger matching information
-    # if sample == 'Data':
-    #     trig = "HLT_tau25_medium1_tracktwoEF_resurrected"
-    # else:
-    #     trig = "HLT_tau25_medium1_tracktwo_L1TAU12_resurrected"
-    # logger.info("Reading tau + jet T&P trigger matching information")
-    # read(ttree, akarr, trig, entry_start, entry_stop)
-    # logger.info(f"tau_trigmatch: {akarr[trig]}")
+    mask = mj_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
+                        jvt = 'h')
 
     logger.info("Finished mjh selection function")
     return mask
@@ -418,17 +511,8 @@ def mjl(ttree, akarr, entry_start, entry_stop, sample, logger):
 
     logger.info("In the mjl selection function")
 
-    # Start with a mask that selects all events.
-    mask = ak.Array([True] * len(akarr))
-
-    # Require tau seed JVT > 0.8.
-    logger.info("Reading tau_seed_jvt and applying selection")
-    read(ttree, akarr, "tau_seed_jvt", entry_start, entry_stop)
-    mask = mask & (akarr["tau_seed_jvt"] < 0.8)
-
-    # Apply tau truth matching for MC.
-    if sample != 'Data':
-        mask = mask & truth_matching(ttree, akarr, entry_start, entry_stop, sample, logger)
+    mask = mj_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
+                        jvt = 'l')
 
     logger.info("Finished mjl selection function")
     return mask

@@ -14,9 +14,12 @@ def fill_histograms(ttree, akarr, mask, weight, entry_start, entry_stop, sample,
     # Read the necessary variables
     n2huff.utils.read(ttree, akarr, "tau_jet_GNTauL_v0prune", entry_start, entry_stop)
     n2huff.utils.read(ttree, akarr, "tau_jet_GNTauM_v0prune", entry_start, entry_stop)
+    n2huff.utils.read(ttree, akarr, "tau_jet_GNTauT_v0prune", entry_start, entry_stop)
     n2huff.utils.read(ttree, akarr, "tau_n_charged_tracks", entry_start, entry_stop)
     n2huff.utils.read(ttree, akarr, "tau_seed_qg_score", entry_start, entry_stop)
     n2huff.utils.read(ttree, akarr, "tau_nn_decay_mode", entry_start, entry_stop)
+    n2huff.utils.read(ttree, akarr, "tau_seed_width", entry_start, entry_stop)
+    n2huff.utils.read(ttree, akarr, "tau_jet_width", entry_start, entry_stop)
     # n2huff.utils.read(ttree, akarr, "tau_trigmatch_HLT_mu24_ivarmedium_tau25_mediumRNN_tracktwoMVA_probe_03dRAB_L1MU14FCH", entry_start, entry_stop)
     # logger.info(f"tau_nn_decay_mode: {akarr['tau_nn_decay_mode']}")
     # logger.info(f"tau_jet_GNTauL_v0prune: {akarr['tau_jet_GNTauL_v0prune']}")
@@ -61,6 +64,8 @@ def fill_histograms(ttree, akarr, mask, weight, entry_start, entry_stop, sample,
         'Loose'      : akarr["tau_jet_GNTauL_v0prune"] == 1,
         'antiMedium' : akarr["tau_jet_GNTauM_v0prune"] == 0,
         'Medium'     : akarr["tau_jet_GNTauM_v0prune"] == 1,
+        'antiTight'  : akarr["tau_jet_GNTauT_v0prune"] == 0,
+        'Tight'      : akarr["tau_jet_GNTauT_v0prune"] == 1,
     }
 
     # Prepare masks for pt bins
@@ -91,9 +96,9 @@ def fill_histograms(ttree, akarr, mask, weight, entry_start, entry_stop, sample,
                 for pt_key, pt_mask in pt_masks.items():
                     combined_mask = mask & id_mask & dm_mask & pt_mask & trig_mask
                     hist_name = f"{id_key}_{trig_key}_{sample}_{dm_key}_{pt_key}"
-                    h = hist.Hist(hist.axis.Regular(100, 0, 1, label="q/g score"), storage = hist.storage.Weight()).fill(akarr["tau_seed_qg_score"][combined_mask], weight = weight[combined_mask])
+                    # h = hist.Hist(hist.axis.Regular(100, 0, 1, label = "q/g score"), storage = hist.storage.Weight()).fill(akarr["tau_seed_qg_score"][combined_mask], weight = weight[combined_mask])
+                    h = hist.Hist(hist.axis.Regular(41, -0.01, 0.40, label = "width"), storage = hist.storage.Weight()).fill(akarr["tau_jet_width"][combined_mask], weight = weight[combined_mask])
                     histos[hist_name] = h
-
     # # Fill a counter histogram
     # counter_name = "c"
     # if counter_name not in histos:

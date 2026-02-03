@@ -287,3 +287,42 @@ The datasets module needs to contain the following:
  - Function `get_files(main_dir: str, ds_list: List[str]) -> dict[str, List[str]]` that takes as input the main directory and a list of dataset names (it will be called with `data` and `mc` as arguments), and returns a dictionary with the dataset names as keys and the list of files for each dataset as values.
 
  - Function `get_sum_of_weights_before_skimming(file: str) -> float` that takes as input the path of a single input NTuple file and returns the sum of weights before skimming for that file. This function is called when merging the histograms after all jobs have finished.
+
+# NTuples to use
+
+NTuples for the preparation of the histograms are stored in the `eos` directory `/eos/atlas/atlascerngroupdisk/perf-tau/FakeTau/uff_ntuples_20260131`.
+There is about 600 GB there.
+NTuples for all the regions, and periods are stored there.
+The complete list of the datasets is in the file `src/custom/datasets_list_20260121.txt`.
+The file is also stored in the `eos` directory mentioned above.
+One needs to filter the list to prepare a list of datasets corresponding to the region, and period of interest.
+The script `scripts/make_datasets_modules.py` can be used for this purpose.
+See the options and the documentation in the script for more details.
+The naming structure of the datasets is described below.
+
+## Regions
+
+In each dataset name, the region is indicated by the substring `gtaXXX`, where `XXX` is a unique number for each region:
+
+| Region | gta code |
+|---|---|
+| Zmumu | gta233 |
+| Gamma | gta235 |
+| Wmunu | gta236 |
+| ttbar | gta237 |
+| MJ | gta238 |
+
+## Periods
+
+Data: the year is indicated by the substring `dataX_YTeV`, where `X` is the year and `Y` is the center-of-mass energy (e.g. `data2015_13TeV`, `data2022_13p6TeV`).
+
+MC: the script `scripts/make_datasets_modules.py` uses the rtag information to filter the MC datasets for each data taking year.
+
+| Period | Data identifier | r-tag | Luminosity (pb⁻¹) |
+|---|---|---|---|
+| 2015+2016 | data15_13TeV, data16_13TeV | r13167, r14859 | 36646.74 |
+| 2017 | data17_13TeV | r13144, r14860 | 44630.6 |
+| 2018 | data18_13TeV | r13145, r14861 | 58791.6 |
+| 2022 | data22_13p6TeV | r14622, r15540 | 26328.8 |
+| 2023 | data23_13p6TeV | r14799, r15224, r15530 | 25204.3 |
+| 2024 | data24_13p6TeV | r16083 | 109400.0 |

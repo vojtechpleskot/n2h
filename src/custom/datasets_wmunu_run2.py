@@ -40,7 +40,8 @@ samples = {
     'user.rgleason.data17_13TeV.periodAllYear.physics_Main.PhysCont.DAOD_PHYS.grp17_v01_p7018_gta236.v00_FT',
     'user.rgleason.data18_13TeV.periodAllYear.physics_Main.PhysCont.DAOD_PHYS.grp18_v01_p7018_gta236.v00_FT'],
 
-    "RealTau" : [   'user.rgleason.mc20_13TeV.361100.PowhegPythia8EvtGen_AZNLOCTEQ6L1_Wplusenu.deriv.DAOD_PHYS.e3601_s3681_r13144_p7018_gta236.v00_FT',
+    "RealTau" : [   'user.ilongari.mc20_13TeV.364702.Pythia8EvtGen_A14NNPDF23LO_jetjet_JZ2WithSW.deriv.DAOD_PHYS.e7142_s3681_r13144_p7018_gta236.v00_FT',
+    'user.rgleason.mc20_13TeV.361100.PowhegPythia8EvtGen_AZNLOCTEQ6L1_Wplusenu.deriv.DAOD_PHYS.e3601_s3681_r13144_p7018_gta236.v00_FT',
     'user.rgleason.mc20_13TeV.361100.PowhegPythia8EvtGen_AZNLOCTEQ6L1_Wplusenu.deriv.DAOD_PHYS.e3601_s3681_r13145_p7018_gta236.v00_FT',
     'user.rgleason.mc20_13TeV.361100.PowhegPythia8EvtGen_AZNLOCTEQ6L1_Wplusenu.deriv.DAOD_PHYS.e3601_s3681_r13167_p7018_gta236.v00_FT',
     'user.rgleason.mc20_13TeV.361101.PowhegPythia8EvtGen_AZNLOCTEQ6L1_Wplusmunu.deriv.DAOD_PHYS.e3601_s3681_r13144_p7018_gta236.v00_FT',
@@ -73,7 +74,6 @@ samples = {
     'user.rgleason.mc20_13TeV.364701.Pythia8EvtGen_A14NNPDF23LO_jetjet_JZ1WithSW.deriv.DAOD_PHYS.e7142_s3681_r13144_p7018_gta236.v00_FT',
     'user.rgleason.mc20_13TeV.364701.Pythia8EvtGen_A14NNPDF23LO_jetjet_JZ1WithSW.deriv.DAOD_PHYS.e7142_s3681_r13145_p7018_gta236.v00_FT',
     'user.rgleason.mc20_13TeV.364701.Pythia8EvtGen_A14NNPDF23LO_jetjet_JZ1WithSW.deriv.DAOD_PHYS.e7142_s3681_r13167_p7018_gta236.v00_FT',
-    'user.rgleason.mc20_13TeV.364702.Pythia8EvtGen_A14NNPDF23LO_jetjet_JZ2WithSW.deriv.DAOD_PHYS.e7142_s3681_r13144_p7018_gta236.v00_FT',
     'user.rgleason.mc20_13TeV.364702.Pythia8EvtGen_A14NNPDF23LO_jetjet_JZ2WithSW.deriv.DAOD_PHYS.e7142_s3681_r13145_p7018_gta236.v00_FT',
     'user.rgleason.mc20_13TeV.364702.Pythia8EvtGen_A14NNPDF23LO_jetjet_JZ2WithSW.deriv.DAOD_PHYS.e7142_s3681_r13167_p7018_gta236.v00_FT',
     'user.rgleason.mc20_13TeV.364703.Pythia8EvtGen_A14NNPDF23LO_jetjet_JZ3WithSW.deriv.DAOD_PHYS.e7142_s3681_r13144_p7018_gta236.v00_FT',

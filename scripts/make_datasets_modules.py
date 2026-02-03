@@ -42,10 +42,11 @@
 #   python ~/git/PandaScripts/listJobs.py --nDays 200 --taskNameWildcard "user.*gta238*" -u "Iacopo Longarini" --limit=100000
 # Filter all tasks that are not done, used the -hd option.
 # -----------
-# HOW TO RUN:
-# -----------
+# HOW TO RUN EXAMPLES
+# --------------------------------
 # python scripts/make_datasets_modules.py --run2 --run3 -ibp
 # python scripts/make_datasets_modules.py -i /work/ucjf-atlas/plesv6am/data_fttf_rel22/zmm/zmunu_run3.txt -f gta233 -fn zmm --run2 -ibp
+# python /home/plesv6am/git/n2huff/scripts/make_datasets_modules.py -ilj --run2 --run3 -i gamma_il.txt gamma.txt mj.txt ttbar.txt wmunu_il.txt wmunu.txt zmm.txt -o output --remove_duplicates # After running this, I replaced wmunu data24 made by ilongari (140 failed jobs as of 21.1.2026) with the one made by rgleason (10 failed jobs), which is more complete.
 
 import argparse
 import inspect
@@ -86,6 +87,11 @@ parser.add_argument('-r2d', '--run2_data', type = str, nargs = '+',
 parser.add_argument('-r3d', '--run3_data', type = str, nargs = '+',
                     default = 'data22_13p6TeV data23_13p6TeV data24_13p6TeV data25_13p6TeV data26_13p6TeV'.split(),
                     help = 'Space-separated list of Run 3 data periods to include in the Run 3 datasets module. E.g. `-r3d data22_13p6TeV data23_13p6TeV data24_13p6TeV data25_13p6TeV data26_13p6TeV`.')
+parser.add_argument('-rd', '--remove_duplicates', action = 'store_true',
+                    help = 'If set, remove duplicate dataset names from the final datasets list.' \
+                    'This option needs to be reimplemented for each new use case.' \
+                    'Currently, it replaces samples produced by user.rgleason with the same (but more complete) samples produced by user.ilongari.' \
+                    'Affected productions are gta235 (gamma) and gta236 (wmunu).')
 args = parser.parse_args()
 
 # Check if args.filters and args.filter_names have the same length.
@@ -93,9 +99,9 @@ if len(args.filters) != len(args.filter_names):
     raise ValueError("The length of --filters and --filter_names has to be the same.")
 
 # Read the input file and filter it - keep only names ending with '_FT/' or '_FT'.
-def read_datasets_bigpanda() -> List[str]:
+def read_datasets_bigpanda(input_files: List[str]) -> List[str]:
     datasets = []
-    for input_file in args.input_files:
+    for input_file in input_files:
         with open(input_file, 'r') as f:
             for line in f.readlines():
                 line = line.strip()
@@ -104,6 +110,20 @@ def read_datasets_bigpanda() -> List[str]:
                 elif line.endswith('_FT'):
                     datasets.append(line)
     return sorted(datasets)
+
+# Remove duplicates from the datasets list.
+# See the help message of --remove_duplicates for more details.
+def remove_duplicates(datasets: List[str]) -> List[str]:
+    unique_datasets = []
+    for ds in datasets:
+        if 'user.rgleason' in ds:
+            # Skip this dataset if a corresponding user.ilongari dataset exists.
+            corresponding_ds = ds.replace('user.rgleason', 'user.ilongari')
+            if corresponding_ds in datasets:
+                print(f"Removing duplicate dataset: {ds}\n   - Keeping {corresponding_ds}")
+                continue
+        unique_datasets.append(ds)
+    return unique_datasets
 
 # Helper function to remove ANSI escape sequences from a string.
 # Needed by read_datasets_listjobs().
@@ -119,9 +139,9 @@ def remove_ansi_escape_sequences(text):
 #  - one of the filter words
 #  - one of the rtags or one of the data words
 # Any trailing '/' is removed, and '_FT' is added to the end if not already present.
-def read_datasets_listjobs() -> List[str]:
+def read_datasets_listjobs(input_files: List[str]) -> List[str]:
     datasets = []
-    for input_file in args.input_files:
+    for input_file in input_files:
         with open(input_file, 'r') as f:
             for line in f.readlines():
                 line = line.strip()
@@ -141,14 +161,17 @@ def read_datasets_listjobs() -> List[str]:
                     if not line.endswith('_FT'):
                         line = line + '_FT'
                     datasets.append(line)
+    # Remove duplicates if requested.
+    if args.remove_duplicates:
+        datasets = remove_duplicates(datasets)
     return sorted(datasets)
 
 if args.ibigpanda and args.ilistjobs:
     raise ValueError("The options --ibigpanda and --ilistjobs cannot be used together.")
 elif args.ibigpanda:
-    datasets = read_datasets_bigpanda()
+    datasets = read_datasets_bigpanda(args.input_files)
 elif args.ilistjobs:
-    datasets = read_datasets_listjobs()
+    datasets = read_datasets_listjobs(args.input_files)
 else:
     raise ValueError("Either --ibigpanda (-ibp) or --ilistjobs (-ilj) has to be specified.")
 

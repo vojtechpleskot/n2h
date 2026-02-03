@@ -51,14 +51,11 @@ def ttbar(ttree, akarr, entry_start, entry_stop, sample, logger):
         logger.info("Data detected, returning weight of 1.0")
         return weight
     
-    # Basic weights.
-    weight = weight * basic_weight      (ttree, akarr, entry_start, entry_stop, sample, logger)
-
-    # Electron scale factors.
+    # Apply the weights.
+    weight = weight * basic_weight          (ttree, akarr, entry_start, entry_stop, sample, logger)
     weight = weight * electron_scale_factors(ttree, akarr, entry_start, entry_stop, sample, logger, electrons = [0], trigger = True)
-
-    # Muon scale factors.
-    weight = weight * muon_scale_factors(ttree, akarr, entry_start, entry_stop, sample, logger, muons = [0])
+    weight = weight * muon_scale_factors    (ttree, akarr, entry_start, entry_stop, sample, logger, muons = [0])
+    weight = weight * jet_scale_factors     (ttree, akarr, entry_start, entry_stop, sample, logger, b_tagging = True)
 
     logger.info("Finished ttbar weight function")
     return weight
@@ -75,15 +72,9 @@ def mj(ttree, akarr, entry_start, entry_stop, sample, logger):
         logger.info("Data detected, returning weight of 1.0")
         return weight
     
-    # Apply the MC event weight
-    logger.info("Reading and applying MC event weight")
-    read(ttree, akarr, "weight_mc", entry_start, entry_stop)
-    weight = weight * akarr["weight_mc"]
-
-    # Apply pileup weight if available
-    logger.info("Reading and applying pileup weight")
-    read(ttree, akarr, "NOMINAL_pileup_combined_weight", entry_start, entry_stop)
-    weight = weight * akarr["NOMINAL_pileup_combined_weight"]
+    # Apply the weights.
+    weight = weight * basic_weight     (ttree, akarr, entry_start, entry_stop, sample, logger)
+    weight = weight * jet_scale_factors(ttree, akarr, entry_start, entry_stop, sample, logger, b_tagging = False)
 
     logger.info("Finished mj weight function")
     return weight
@@ -290,4 +281,43 @@ def electron_scale_factors(ttree, akarr, entry_start, entry_stop, sample, logger
         weight = weight * akarr[f"ele_{iel}_NOMINAL_EleEffSF_offline_TightLLH_d0z0_v18"]
 
     logger.info("Finished electron_scale_factors function")
+    return weight
+
+def jet_scale_factors(ttree, akarr, entry_start, entry_stop, sample, logger,
+                      b_tagging = False):
+    """
+    Apply jet scale factors.
+
+    Parameters
+    ----------
+    b_tagging : Optional[bool]
+        If True, apply the b-tagging SF.
+    """
+
+    logger.info("In the jet_scale_factors function")
+
+    # Start with all event weights set to 1.0
+    weight = ak.Array([1.0] * len(akarr))
+
+    # Apply JVT scale factors for central jets.
+    logger.info("Reading and applying JVT scale factors for central jets")
+    read(ttree, akarr, "jet_NOMINAL_central_jets_global_effSF_JVT", entry_start, entry_stop)
+    weight = weight * akarr["jet_NOMINAL_central_jets_global_effSF_JVT"]
+    read(ttree, akarr, "jet_NOMINAL_central_jets_global_ineffSF_JVT", entry_start, entry_stop)
+    weight = weight * akarr["jet_NOMINAL_central_jets_global_ineffSF_JVT"]
+    
+    # Apply JVT scale factors for forward jets.
+    logger.info("Reading and applying JVT scale factors for forward jets")
+    read(ttree, akarr, "jet_NOMINAL_forward_jets_global_effSF_JVT", entry_start, entry_stop)
+    weight = weight * akarr["jet_NOMINAL_forward_jets_global_effSF_JVT"]
+    read(ttree, akarr, "jet_NOMINAL_forward_jets_global_ineffSF_JVT", entry_start, entry_stop)
+    weight = weight * akarr["jet_NOMINAL_forward_jets_global_ineffSF_JVT"]
+    
+    # Apply b-tagging scale factors if requested.
+    if b_tagging:
+        logger.info("Reading and applying b-tagging scale factors")
+        read(ttree, akarr, "jet_NOMINAL_global_effSF_GN2v01_FixedCutBEff_85", entry_start, entry_stop)
+        weight = weight * akarr["jet_NOMINAL_global_effSF_GN2v01_FixedCutBEff_85"]
+    
+    logger.info("Finished jet_scale_factors function")
     return weight

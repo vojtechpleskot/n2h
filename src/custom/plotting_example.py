@@ -82,7 +82,7 @@ def plot_data_vs_realtau(histos_file, output_dir, logger):
 
             # Apply the ATLAS style.
             atlas_label = "Internal"
-            text = r"140 fb^{-1}, \sqrt{s} = 13 TeV"
+            text = r"xxx fb^{-1}, \sqrt{s} = 13 TeV"
             # text += f'\n{opts.samples[sr]["label"]}, {phase_space_bin_label(bin, variables_order, variables_info)}'
             # if subtext:
             #     text += f'\n{subtext}'

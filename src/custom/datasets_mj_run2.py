@@ -35,7 +35,10 @@ lumi = {   'r13144': 44630.6,
 
 samples = {
 
-    "Data"    : [],
+    "Data"    : [   'user.ilongari.data15_13TeV.periodAllYear.physics_Main.PhysCont.DAOD_PHYS.grp15_v01_p7018_gta238.v00_FT',
+    'user.ilongari.data16_13TeV.periodAllYear.physics_Main.PhysCont.DAOD_PHYS.grp16_v01_p7018_gta238.v00_FT',
+    'user.ilongari.data17_13TeV.periodAllYear.physics_Main.PhysCont.DAOD_PHYS.grp17_v01_p7018_gta238.v00_FT',
+    'user.ilongari.data18_13TeV.periodAllYear.physics_Main.PhysCont.DAOD_PHYS.grp18_v01_p7018_gta238.v00_FT'],
 
     "RealTau" : [   'user.ilongari.mc20_13TeV.361100.PowhegPythia8EvtGen_AZNLOCTEQ6L1_Wplusenu.deriv.DAOD_PHYS.e3601_s3681_r13144_p7018_gta238.v00_FT',
     'user.ilongari.mc20_13TeV.361100.PowhegPythia8EvtGen_AZNLOCTEQ6L1_Wplusenu.deriv.DAOD_PHYS.e3601_s3681_r13145_p7018_gta238.v00_FT',

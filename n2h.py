@@ -373,10 +373,24 @@ def main(cfg) -> None:
     with open(ufftools_file, 'w') as file:
         for sample, histograms in final_histograms.items():
             for name in sorted(histograms.keys()):
+                # if 'tau_seed_width' in name:
+                #     continue
                 h = histograms[name]
                 file.write(f'{cfg.general.region}_{name}:\n')
                 file.write(f'  values: {h.values().tolist()}\n')
                 file.write(f'  variances: {h.variances().tolist()}\n')
+
+    # # Store the name, values, and variances.
+    # logger.info(f"Creating ufftools input file: {ufftools_file}_width")
+    # with open(ufftools_file.replace('.yaml', '_width.yaml'), 'w') as file:
+    #     for sample, histograms in final_histograms.items():
+    #         for name in sorted(histograms.keys()):
+    #             if 'tau_seed_width' not in name:
+    #                 continue
+    #             h = histograms[name]
+    #             file.write(f'{cfg.general.region}_{name.replace("tau_seed_width", "")}:\n')
+    #             file.write(f'  values: {h.values().tolist()}\n')
+    #             file.write(f'  variances: {h.variances().tolist()}\n')
 
 
 
