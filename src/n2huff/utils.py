@@ -170,14 +170,13 @@ def find_deepest_keys(data):
     # There are duplicates if several processes have the same depth.
     # Remove all but one, and replace the process with a placeholder.
 
-    # Output names.
-    output_names = []
-    for name in all_processes:
-        if "pt" == name:
-            continue
-        process = name.split('_')[2]  # e.g. Data
-        output_names.append(name.replace(process, "{}"))
-    output_names = list(set(output_names))
+    # # Output names.
+    # output_names = []
+    # for name in all_processes:
+    #     process = name.split('_')[2]  # e.g. Data
+    #     output_names.append(name.replace(process, "{}"))
+    # output_names = list(set(output_names))
+    output_names = all_processes
 
     # Return.
     return output_names

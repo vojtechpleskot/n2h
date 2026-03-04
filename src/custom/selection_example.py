@@ -3,7 +3,7 @@ from n2huff.utils import read_vector, read, data_periods
 
 def basic_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
                     n_e = None, n_mu = None, n_ph = None, n_tau = None, n_b = None,
-                    eveto = None, jvt = None, truth_match = None):
+                    eveto = None, jvt = None):
     """A basic selection function, implementing common selections used in multiple regions.
     
     Parameters
@@ -22,11 +22,7 @@ def basic_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
             - 'h' : JVT > 0.8
             - 'l' : JVT < 0.8
             - None : no JVT cut is applied.
-    truth_match : int, optional
-        Apply truth matching for MC. Possible values are:
-            - +1 : apply truth matching
-            - -1 : invert truth matching (i.e., select fakes)
-            - None : no truth matching is applied.
+
     Returns
     -------
     mask : ak.Array
@@ -65,8 +61,8 @@ def basic_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
     # Number of b-jets cut.
     if n_b is not None:
         logger.info(f"Reading number of b-jets and applying n_b = {n_b} selection")
-        read(ttree, akarr, "n_bjets_GN2v01_FixedCutBEff_85", entry_start, entry_stop)
-        mask = mask & (akarr["n_bjets_GN2v01_FixedCutBEff_85"] == n_b)
+        read(ttree, akarr, "n_bjets_GN2v01_FixedCutBEff_70", entry_start, entry_stop)
+        mask = mask & (akarr["n_bjets_GN2v01_FixedCutBEff_70"] == n_b)
 
     # Tau electron veto cut.
     if eveto is not None:
@@ -96,16 +92,9 @@ def basic_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
             logger.warning(f"Invalid jvt value: {jvt}. No JVT cut applied.")
 
     # Apply tau truth matching for MC.
-    if truth_match is not None and sample != 'Data':
-        m_tm = truth_matching(ttree, akarr, entry_start, entry_stop, sample, logger)
-        if truth_match == 1:
-            logger.info("Applying tau truth matching for MC")
-            mask = mask & m_tm
-        elif truth_match == -1:
-            logger.info("Applying inverted tau truth matching for MC")
-            mask = mask & (~m_tm)
-        else:
-            logger.warning(f"Invalid truth_match value: {truth_match}. No truth matching applied.")
+    if sample != 'Data':
+        logger.info("Applying tau truth matching for MC")
+        mask = mask & truth_matching(ttree, akarr, entry_start, entry_stop, sample, logger)
 
     logger.info("Finished basic_selection selection function")
     return mask
@@ -206,15 +195,15 @@ def electron_trigger(ttree, akarr, entry_start, entry_stop, sample, logger):
         23:      27*GeV,
         24:      27*GeV,
     }
-
+    
     triggers = {
-        15:     ['ele_0_ele_trigmatch_HLT_e24_lhmedium_L1EM20VH', 'ele_0_ele_trigmatch_HLT_e60_lhmedium_nod0', 'ele_0_ele_trigmatch_HLT_e140_lhloose_nod0'],
+        15:     ['ele_0_ele_trigmatch_HLT_e24_lhmedium_L1EM20VH', 'ele_0_ele_trigmatch_HLT_e60_lhmedium', 'ele_0_ele_trigmatch_HLT_e120_lhloose'],
         16:     ['ele_0_ele_trigmatch_HLT_e26_lhtight_nod0_ivarloose', 'ele_0_ele_trigmatch_HLT_e60_lhmedium_nod0', 'ele_0_ele_trigmatch_HLT_e140_lhloose_nod0'],
         17:     ['ele_0_ele_trigmatch_HLT_e26_lhtight_nod0_ivarloose', 'ele_0_ele_trigmatch_HLT_e60_lhmedium_nod0', 'ele_0_ele_trigmatch_HLT_e140_lhloose_nod0'],
         18:     ['ele_0_ele_trigmatch_HLT_e26_lhtight_nod0_ivarloose', 'ele_0_ele_trigmatch_HLT_e60_lhmedium_nod0', 'ele_0_ele_trigmatch_HLT_e140_lhloose_nod0'],
-        22:     ['ele_0_ele_trigmatch_HLT_e26_lhtight_ivarloose_L1eEM26M'],
-        23:     ['ele_0_ele_trigmatch_HLT_e26_lhtight_ivarloose_L1eEM26M'],
-        24:     ['ele_0_ele_trigmatch_HLT_e26_lhtight_ivarloose_L1eEM26M'],
+        22:     ['ele_0_ele_trigmatch_HLT_e26_lhtight_ivarloose_L1eEM26M', 'ele_0_ele_trigmatch_HLT_e60_lhmedium_L1eEM26M', 'ele_0_ele_trigmatch_HLT_e140_lhloose_L1eEM26M'],
+        23:     ['ele_0_ele_trigmatch_HLT_e26_lhtight_ivarloose_L1eEM26M', 'ele_0_ele_trigmatch_HLT_e60_lhmedium_L1eEM26M', 'ele_0_ele_trigmatch_HLT_e140_lhloose_L1eEM26M'],
+        24:     ['ele_0_ele_trigmatch_HLT_e26_lhtight_ivarloose_L1eEM26M', 'ele_0_ele_trigmatch_HLT_e60_lhmedium_L1eEM26M', 'ele_0_ele_trigmatch_HLT_e140_lhloose_L1eEM26M'],
     }
 
     # Read the electron 4-vector and convert it to a vector object
@@ -342,7 +331,7 @@ def mj_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
     # Basic selection
     mask = mask & basic_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
                                   n_e = 0, n_mu = 0, n_ph = 0, n_tau = 1, n_b = 0,
-                                  eveto = 't', jvt = jvt, truth_match = 1)
+                                  eveto = 'l', jvt = jvt)
     
     # Jet trigger selection
     mask = mask & jet_trigger(ttree, akarr, entry_start, entry_stop, sample, logger)
@@ -393,7 +382,7 @@ def wmunu(ttree, akarr, entry_start, entry_stop, sample, logger):
 
     mask = mask & basic_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
                                   n_e = 0, n_mu = 1, n_ph = 0, n_tau = 1,
-                                  eveto = 't', truth_match = 1)
+                                  eveto = 'l')
 
     # Apply muon trigger selection
     mask = mask & muon_trigger(ttree, akarr, entry_start, entry_stop, sample, logger)
@@ -417,6 +406,28 @@ def wmunu(ttree, akarr, entry_start, entry_stop, sample, logger):
     logger.info("Finished wmunu selection function")
     return mask
 
+def wmunu3j(ttree, akarr, entry_start, entry_stop, sample, logger):
+
+    logger.info("In the wmunu3j selection function")
+
+    # Start with a mask that selects all events.
+    mask = ak.Array([True] * len(akarr))
+
+    mask = mask & wmunu(ttree, akarr, entry_start, entry_stop, sample, logger)
+
+    # Number of b-jets cut.
+    logger.info(f"Reading number of b-jets and applying n_b >= 1 selection")
+    read(ttree, akarr, "n_bjets_GN2v01_FixedCutBEff_70", entry_start, entry_stop)
+    mask = mask & (akarr["n_bjets_GN2v01_FixedCutBEff_70"] >= 1)
+
+    # Number of jets cut.
+    logger.info(f"Reading number of jets and applying n_jets >= 3 selection")
+    read(ttree, akarr, "n_jets", entry_start, entry_stop)
+    mask = mask & (akarr["n_jets"] >= 3)
+
+    logger.info("Finished wmunu3j selection function")
+    return mask
+
 def zmm(ttree, akarr, entry_start, entry_stop, sample, logger):
 
     logger.info("In the zmm selection function")
@@ -426,7 +437,7 @@ def zmm(ttree, akarr, entry_start, entry_stop, sample, logger):
 
     mask = mask & basic_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
                                   n_e = 0, n_mu = 2, n_ph = 0, n_tau = 1, n_b = 0,
-                                  eveto = 't', jvt = 'h', truth_match = 1)
+                                  eveto = 'l', jvt = 'h')
 
     # Apply muon trigger selection
     mask = mask & muon_trigger(ttree, akarr, entry_start, entry_stop, sample, logger)
@@ -465,7 +476,7 @@ def ttbar(ttree, akarr, entry_start, entry_stop, sample, logger):
 
     mask = mask & basic_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
                                   n_e = 1, n_mu = 1, n_ph = 0, n_tau = 1,
-                                  eveto = 't', jvt = 'h', truth_match = 1)
+                                  eveto = 'l', jvt = 'h')
 
     # Electron trigger
     mask = mask & electron_trigger(ttree, akarr, entry_start, entry_stop, sample, logger)
@@ -536,6 +547,12 @@ def truth_matching(ttree, akarr, entry_start, entry_stop, sample, logger):
         m = m1 | m2
         m = m | m3
         mask = mask & m
+
+        if sample == 'RealTau':
+            logger.info("Applying RealTau sample specific truth matching")
+        elif sample == 'FakeTau':
+            logger.info("Applying FakeTau sample specific truth matching")
+            mask = ~mask
 
     logger.info("Finished truth_matching selection function")
     return mask

@@ -12,13 +12,12 @@
 #   Template: https://bigpanda.cern.ch/task/47931458/
 #   Bulk production: https://prodtask-dev.cern.ch/ng/analysis-request/67199
 #   
-#   ttbar (gta237)
-#   Template: https://bigpanda.cern.ch/task/47931389/
-#   Bulk production: https://prodtask-dev.cern.ch/ng/analysis-request/67200
-#   
 #   MJ (gta238)
 #   Template: https://bigpanda.cern.ch/task/47930970/
 #   Bulk production: https://prodtask-dev.cern.ch/ng/analysis-request/67202
+#   
+#   ttbar (gta260)
+#   Bulk production: https://prodtask-dev.cern.ch/ng/analysis-request/68076
 #
 # To download them, go to each webpage, click on the "Tasks" tab, wait a while for the button
 # "Show output datasets" to appear, click on it, then click "Copy to clipboard".
@@ -36,22 +35,24 @@
 #   python ~/git/PandaScripts/listJobs.py --nDays 200 --taskNameWildcard "user.*gta233*" -u "Iacopo Longarini" --limit=100000  -hi -hid -hs -hn > zmm.txt
 #   python ~/git/PandaScripts/listJobs.py --nDays 200 --taskNameWildcard "user.*gta235*" -u "Riley Matthew Gleason" --limit=100000 -hi -hid -hs -hn > gamma.txt
 #   python ~/git/PandaScripts/listJobs.py --nDays 200 --taskNameWildcard "user.*gta236*" -u "Riley Matthew Gleason" --limit=100000 -hi -hid -hs -hn > wmunu.txt
-#   python ~/git/PandaScripts/listJobs.py --nDays 200 --taskNameWildcard "user.*gta237*" -u "Riley Matthew Gleason" --limit=100000  -hi -hid -hs -hn > ttbar.txt
 #   python ~/git/PandaScripts/listJobs.py --nDays 200 --taskNameWildcard "user.*gta238*" -u "Iacopo Longarini" --limit=100000 -hi -hid -hs -hn > mj.txt
+#   python ~/git/PandaScripts/listJobs.py --nDays 200 --taskNameWildcard "user.*gta260*" -u "Riley Matthew Gleason" --limit=100000 -hi -hid -hs -hn > ttbar.txt
 # To get a nice human-readable output, highlighting done, finished, broken etc. jobs, do e.g.:
 #   python ~/git/PandaScripts/listJobs.py --nDays 200 --taskNameWildcard "user.*gta238*" -u "Iacopo Longarini" --limit=100000
 # Filter all tasks that are not done, used the -hd option.
 # -----------
 # HOW TO RUN EXAMPLES
 # --------------------------------
-# python scripts/make_datasets_modules.py --run2 --run3 -ibp
-# python scripts/make_datasets_modules.py -i /work/ucjf-atlas/plesv6am/data_fttf_rel22/zmm/zmunu_run3.txt -f gta233 -fn zmm --run2 -ibp
-# python /home/plesv6am/git/n2huff/scripts/make_datasets_modules.py -ilj --run2 --run3 -i gamma_il.txt gamma.txt mj.txt ttbar.txt wmunu_il.txt wmunu.txt zmm.txt -o output --remove_duplicates # After running this, I replaced wmunu data24 made by ilongari (140 failed jobs as of 21.1.2026) with the one made by rgleason (10 failed jobs), which is more complete.
+# python scripts/make_datasets_modules.py -ibp --run2 --run3
+# python scripts/make_datasets_modules.py -ibp -i /work/ucjf-atlas/plesv6am/data_fttf_rel22/zmm/zmunu_run3.txt -f gta233 -fn zmm --run2
+# d=/home/plesv6am/git/n2huff; python ${d}/scripts/make_datasets_modules.py -ilj --run2 --run3 -i gamma_il.txt gamma.txt mj.txt ttbar_20260206.txt wmunu_il.txt wmunu.txt zmm_20260206.txt -r2rt ${d}/scripts/dsids/realtau_run2.txt -r3rt ${d}/scripts/dsids/realtau_run3.txt -o output --remove_duplicates # After running this, I replaced wmunu data24 made by ilongari (140 failed jobs as of 21.1.2026) with the one made by rgleason (10 failed jobs), which is more complete.
 
 import argparse
 import inspect
+import os
+import os
 import pprint
-from typing import List
+from typing import List, Union
 import re
 
 # Argument parser.
@@ -65,10 +66,10 @@ parser.add_argument('-o', '--output_dir', type = str,
                     default = 'src/custom/',
                     help = 'Path to the output directory where the Python modules will be created.')
 parser.add_argument('-f', '--filters', type = str, nargs = '+',
-                    default = 'gta233 gta235 gta236 gta237 gta238'.split(),
-                    help = 'Space-separated list of filters to apply to the datasets. E.g. `-f gta233 gta235 gta236 gta237 gta238`. For each filter and each run, a separate output module will be created.')
+                    default = 'gta233 gta235 gta236 gta238 gta236 gta260'.split(),
+                    help = 'Space-separated list of filters to apply to the datasets. E.g. `-f gta233 gta235 gta236 gta238 gta260`. For each filter and each run, a separate output module will be created.')
 parser.add_argument('-fn', '--filter_names', type = str, nargs = '+',
-                    default = 'zmm gamma wmunu ttbar mj'.split(),
+                    default = 'zmm gamma wmunu mj wmunu3j ttbar'.split(),
                     help = 'Space-separated list of names corresponding to the filters. E.g. `-fn zmm gamma wmunu ttbar mj`. The length of this list has to match the length of the filters list.')
 parser.add_argument('--run2', action = 'store_true', help = 'If set, create also a Run 2 datasets module.')
 parser.add_argument('--run3', action = 'store_true', help = 'If set, create also a Run 3 datasets module.')
@@ -92,6 +93,67 @@ parser.add_argument('-rd', '--remove_duplicates', action = 'store_true',
                     'This option needs to be reimplemented for each new use case.' \
                     'Currently, it replaces samples produced by user.rgleason with the same (but more complete) samples produced by user.ilongari.' \
                     'Affected productions are gta235 (gamma) and gta236 (wmunu).')
+
+parser.add_argument('-r2rt', '--run2_realtau', type = str, nargs = '+',
+                    default = [],
+                    help = 'Name of a file containing DSIDs constituting the RealTau sample for run2.' \
+                    'A space-separated list of DSIDs can also be provided, e.g. `-r2rt 361101 410470`.')
+parser.add_argument('-r2ftw', '--run2_faketau_wmunu', type = str, nargs = '+',
+                    default = '361101 361104'.split(),
+                    help = 'Name of a file containing DSIDs constituting the FakeTau_wmunu sample for run2.' \
+                    'The sample is used to estimate the fake tau FF in the wmunu region.' \
+                    'A space-separated list of DSIDs can also be provided, e.g. `-r2ftw 361101 361104`.')
+parser.add_argument('-r2ftz', '--run2_faketau_zmm', type = str, nargs = '+',
+                    default = '361107'.split(),
+                    help = 'Name of a file containing DSIDs constituting the FakeTau_zmm sample for run2.' \
+                    'The sample is used to estimate the fake tau FF in the zmm region.' \
+                    'A space-separated list of DSIDs can also be provided, e.g. `-r2ftz 361107`.')
+parser.add_argument('-r2fttt', '--run2_faketau_ttbar', type = str, nargs = '+',
+                    default = '410470 410471'.split(),
+                    help = 'Name of a file containing DSIDs constituting the FakeTau_ttbar sample for run2.' \
+                    'The sample is used to estimate the fake tau FF in the ttbar region.' \
+                    'A space-separated list of DSIDs can also be provided, e.g. `-r2fttt 410470 410471`.')
+parser.add_argument('-r2ftw3', '--run2_faketau_wmunu3j', type = str, nargs = '+',
+                    default = '410470 410471'.split(),
+                    help = 'Name of a file containing DSIDs constituting the FakeTau_wmunu3j sample for run2.' \
+                    'The sample is used to estimate the fake tau FF in the wmunu3j region.' \
+                    'A space-separated list of DSIDs can also be provided, e.g. `-r2ftw3 410470 410471`.')
+parser.add_argument('-r2ftmj', '--run2_faketau_mj', type = str, nargs = '+',
+                    default = '600624 600625 600626 600627 600628 600629 600630 600631'.split(),
+                    help = 'Name of a file containing DSIDs constituting the FakeTau_mj sample for run2.' \
+                    'The sample is used to estimate the fake tau FF in the mj region.' \
+                    'A space-separated list of DSIDs can also be provided, e.g. `-r2ftmj 600624 600625 600626 600627 600628 600629 600630 600631`.')
+
+parser.add_argument('-r3rt', '--run3_realtau', type = str, nargs = '+',
+                    default = [],
+                    help = 'Name of a file containing DSIDs constituting the RealTau sample for run3.' \
+                    'A space-separated list of DSIDs can also be provided, e.g. `-r3rt 601229 601230 601237`.')
+parser.add_argument('-r3ftw', '--run3_faketau_wmunu', type = str, nargs = '+',
+                    default = '601184 601187'.split(),
+                    help = 'Name of a file containing DSIDs constituting the FakeTau_wmunu sample for run3.' \
+                    'The sample is used to estimate the fake tau FF in the wmunu region.' \
+                    'A space-separated list of DSIDs can also be provided, e.g. `-r3ftw 601184 601187`.')
+parser.add_argument('-r3ftz', '--run3_faketau_zmm', type = str, nargs = '+',
+                    default = '601190'.split(),
+                    help = 'Name of a file containing DSIDs constituting the FakeTau_zmm sample for run3.' \
+                    'The sample is used to estimate the fake tau FF in the zmm region.' \
+                    'A space-separated list of DSIDs can also be provided, e.g. `-r3ftz 601190`.')
+parser.add_argument('-r3fttt', '--run3_faketau_ttbar', type = str, nargs = '+',
+                    default = '601229 601230 601237'.split(),
+                    help = 'Name of a file containing DSIDs constituting the FakeTau_ttbar sample for run3.' \
+                    'The sample is used to estimate the fake tau FF in the ttbar region.' \
+                    'A space-separated list of DSIDs can also be provided, e.g. `-r3fttt 601229 601230 601237`.')
+parser.add_argument('-r3ftw3', '--run3_faketau_wmunu3j', type = str, nargs = '+',
+                    default = '601229 601230 601237'.split(),
+                    help = 'Name of a file containing DSIDs constituting the FakeTau_wmunu3j sample for run3.' \
+                    'The sample is used to estimate the fake tau FF in the wmunu3j region.' \
+                    'A space-separated list of DSIDs can also be provided, e.g. `-r3ftw3 601229 601230 601237`.')
+parser.add_argument('-r3ftmj', '--run3_faketau_mj', type = str, nargs = '+',
+                    default = '601700 601701 601702 601703 601704 601705 601706 601707'.split(),
+                    help = 'Name of a file containing DSIDs constituting the FakeTau_mj sample for run3.' \
+                    'The sample is used to estimate the fake tau FF in the mj region.' \
+                    'A space-separated list of DSIDs can also be provided, e.g. `-r3ftmj 601700 601701 601702 601703 601704 601705 601706 601707`.')
+
 args = parser.parse_args()
 
 # Check if args.filters and args.filter_names have the same length.
@@ -176,6 +238,7 @@ else:
     raise ValueError("Either --ibigpanda (-ibp) or --ilistjobs (-ilj) has to be specified.")
 
 # Save the names in `datasets` into a file, which will be used for downloading the datasets.
+os.makedirs(args.output_dir, exist_ok = True)
 with open(f"{args.output_dir}/datasets_list.txt", 'w') as f:
     for ds in datasets:
         f.write(f"{ds}\n")
@@ -218,7 +281,51 @@ lumi = {
 }
 ####################################################
 
+def sample_dsids(sample_name: str, run2: bool = False, run3: bool = False) -> List[str]:
+    """
+    Get the list of DSIDs for a given sample, e.g. RealTau, from either a file or a list of DSIDs.
+
+    Parameters
+    ----------
+    sample_name : str
+        The name of the sample, e.g. RealTau, FakeTau_wmunu, etc.
+    run2 : bool, optional
+        If True, get the DSIDs for Run 2. Default is False.
+    run3 : bool, optional
+        If True, get the DSIDs for Run 3. Default is False.
+    """
+
+    # The list of DSIDs to return.
+    dsids = []
+
+    # Get the args attribute name based on the sample name and run.
+    if run2:
+        att_name = f"run2_{sample_name.lower()}"
+    elif run3:
+        att_name = f"run3_{sample_name.lower()}"
+    else:
+        raise ValueError("Either run2 or run3 has to be True.")
+    
+    print(f"Getting DSIDs for sample {sample_name} ({'Run 2' if run2 else 'Run 3'}) from attribute {att_name}.")
+    # The att value.
+    att = getattr(args, att_name, [])
+
+    # The list of DSIDs.
+    if att:
+        # Check if it's a file or a list of DSIDs.
+        if len(att) == 1 and os.path.isfile(att[0]):
+            with open(att[0], 'r') as f:
+                dsids = f.read().split()
+        elif isinstance(att, list):
+            dsids = att
+
+    print(f"DSIDs: {dsids}")
+
+    return dsids
+
+
 def create_datasets_module(filter: str, filter_name: str, run2: bool = False, run3: bool = False) -> None:
+
     module_name = f"{args.output_dir}/datasets_{filter_name}_{'run2' if run2 else 'run3' if run3 else ''}.py"
     with open(module_name, 'w') as f:
 
@@ -238,9 +345,11 @@ lumi = {pprint.pformat(lumi, indent=4)}
 
 samples = {{
 
-    "Data"    : {pprint.pformat(filter_datasets_data(filter, run2, run3), indent = 4)},
+    "Data"    : {pprint.pformat(filter_datasets_data(filter                                                      , run2, run3), indent = 4)},
 
-    "RealTau" : {pprint.pformat(filter_datasets_mc  (filter, run2, run3), indent = 4)},
+    "RealTau" : {pprint.pformat(filter_datasets_mc  (filter, sample_dsids("RealTau", run2, run3)                 , run2, run3), indent = 4)},
+
+    "FakeTau" : {pprint.pformat(filter_datasets_mc  (filter, sample_dsids(f"FakeTau_{filter_name}", run2, run3)  , run2, run3), indent = 4)},
 
 }}
 """)
@@ -256,10 +365,10 @@ def filter_datasets_data(filter: str, run2: bool = False, run3: bool = False) ->
                 filtered_datasets.append(ds)
     return sorted(filtered_datasets)
 
-def filter_datasets_mc(filter: str, run2: bool = False, run3: bool = False) -> List[str]:
+def filter_datasets_mc(filter: str, dsids: List[str], run2: bool = False, run3: bool = False) -> List[str]:
     filtered_datasets = []
     for ds in datasets:
-        if filter in ds:
+        if (filter in ds) and any(f'.{dsid}.' in ds for dsid in dsids):
             if run2 and any(rtag in ds for rtag in args.run2_rtags):
                 filtered_datasets.append(ds)
             if run3 and any(rtag in ds for rtag in args.run3_rtags):

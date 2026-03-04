@@ -312,12 +312,12 @@ def main(cfg) -> None:
     if os.path.exists(final_histograms_file):
         logger.info(f"Final histograms file {final_histograms_file} already exists. Skipping final merging step.")
     else:
-        # Get the histogram names from the first dataset of each sample.
-        names = n2huff.utils.find_deepest_keys(merged_histograms)
-        logger.debug(f"Histogram names to be merged: {names}")
         output_histograms = defaultdict(dict)
 
         for sample in merged_histograms:
+            # Get the histogram names from the first dataset of each sample.
+            names = n2huff.utils.find_deepest_keys(merged_histograms[sample])
+            logger.debug(f"Histogram names to be merged: {names}")
             logger.info(f"Merging histograms for data type: {sample}")
             for name in names:
                 name = name.format(sample)
@@ -355,14 +355,16 @@ def main(cfg) -> None:
 
     
     # ---------------------------------------------------------------
-    # Create the ufftools input file.
+    # Create the nominal ufftools input file.
     # ---------------------------------------------------------------
 
-    # Prepare the ufftools file name.
+    # Prepare the ufftools file name and create a directory to store it.
     if cfg.general.copy_output_on_exit:
-        ufftools_file = f"{output_dir}/config_{cfg.general.region}.yaml"
+        dirname = f"{output_dir}/uff_inputs"
     else:
-        ufftools_file = f"{run_dir}/config_{cfg.general.region}.yaml"
+        dirname = f"{run_dir}/uff_inputs"
+    os.makedirs(dirname, exist_ok = True)
+    ufftools_file = f"{dirname}/nominal_{cfg.general.region}.yaml"
 
     # Load the final histograms.
     with open(final_histograms_file, "rb") as f:
@@ -373,35 +375,50 @@ def main(cfg) -> None:
     with open(ufftools_file, 'w') as file:
         for sample, histograms in final_histograms.items():
             for name in sorted(histograms.keys()):
-                # if 'tau_seed_width' in name:
-                #     continue
+                if sample == "FakeTau":
+                    continue
                 h = histograms[name]
                 file.write(f'{cfg.general.region}_{name}:\n')
                 file.write(f'  values: {h.values().tolist()}\n')
                 file.write(f'  variances: {h.variances().tolist()}\n')
 
-    # # Store the name, values, and variances.
-    # logger.info(f"Creating ufftools input file: {ufftools_file}_width")
-    # with open(ufftools_file.replace('.yaml', '_width.yaml'), 'w') as file:
-    #     for sample, histograms in final_histograms.items():
-    #         for name in sorted(histograms.keys()):
-    #             if 'tau_seed_width' not in name:
-    #                 continue
-    #             h = histograms[name]
-    #             file.write(f'{cfg.general.region}_{name.replace("tau_seed_width", "")}:\n')
-    #             file.write(f'  values: {h.values().tolist()}\n')
-    #             file.write(f'  variances: {h.variances().tolist()}\n')
 
+    # ---------------------------------------------------------------
+    # Create the systematics ufftools input files.
+    # ---------------------------------------------------------------
 
+    syst_sample = "FakeTau"
+
+    # Get the combinations of ID-Trig-syst from the histogram names.
+    if syst_sample in final_histograms:
+        syst_combinations = n2huff.utils.find_deepest_keys(final_histograms[syst_sample]) # Start with all histogram names.
+        syst_combinations = [name[4:] if name.startswith("anti") else name for name in syst_combinations] # Remove 'anti' from ID.
+        syst_combinations = set(["_".join(name.split("_")[:3]) for name in syst_combinations]) # Keep only ID-Trig-syst.
+
+        # Create ufftools input files for each systematic variation.
+        for syst_combination in syst_combinations:
+            syst_ufftools_file = f"{dirname}/syst_{cfg.general.region}_{syst_combination}.yaml"
+
+            # Get the histogram names corresponding to the systematic combination, both ID and anti-ID.
+            h_names = [name for name in final_histograms[syst_sample].keys() if syst_combination in name]
+            
+            logger.info(f"Creating ufftools systematic input file: {syst_ufftools_file}")
+            with open(syst_ufftools_file, 'w') as file:
+                for name in sorted(h_names):
+                    h = final_histograms[syst_sample][name]
+                    file.write(f'{cfg.general.region}_{name}:\n')
+                    file.write(f'  values: {h.values().tolist()}\n')
+                    file.write(f'  variances: {h.variances().tolist()}\n')
 
     # ---------------------------------------------------------------
     # Create plots.
     # ---------------------------------------------------------------
 
     # Load the plotting module
-    logger.info("Plotting histograms")
-    plot_module = importlib.import_module(cfg.plot.module)
-    getattr(plot_module, cfg.plot.plot_function)(final_histograms_file, output_dir, logger)
+    if "Data" in final_histograms and "RealTau" in final_histograms:
+        logger.info("Plotting nominal histograms")
+        plot_module = importlib.import_module(cfg.plot.module)
+        getattr(plot_module, cfg.plot.plot_function)(final_histograms_file, output_dir, logger)
 
     # Print a message about the successful run.
     logger.info("n2huff run successfully.")

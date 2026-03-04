@@ -20,6 +20,24 @@ def wmunu(ttree, akarr, entry_start, entry_stop, sample, logger):
     logger.info("Finished wmunu weight function")
     return weight
 
+def wmunu3j(ttree, akarr, entry_start, entry_stop, sample, logger):
+
+    logger.info("In the wmunu3j weight function")
+
+    # Start with the weight given by wmunu.
+    weight = wmunu(ttree, akarr, entry_start, entry_stop, sample, logger)
+
+    # Return weight of 1.0 for data
+    if sample == 'Data':
+        logger.info("Data detected, returning weight of 1.0")
+        return weight
+    
+    # Apply the jet SFs.
+    weight = weight * jet_scale_factors(ttree, akarr, entry_start, entry_stop, sample, logger, b_tagging = True)
+
+    logger.info("Finished wmunu3j weight function")
+    return weight
+
 def zmm(ttree, akarr, entry_start, entry_stop, sample, logger):
 
     logger.info("In the zmm weight function")
@@ -240,12 +258,14 @@ def electron_scale_factors(ttree, akarr, entry_start, entry_stop, sample, logger
         for per in data_periods:
             m_run = (akarr["run_number"] >= data_periods[per][0]) & (akarr["run_number"] <= data_periods[per][1])
 
-            if per == 15:
-                var_name = "ele_0_NOMINAL_EleEffSF_e26_lhtight_ivarloose_L1EM22VHI_OR_e60_lhmedium_L1EM22VHI_OR_e140_lhloose_L1EM22VHI_TightLLH_d0z0_v15_isolTight_VarRad_2022"
-            elif per in [16, 17, 18]:
-                var_name = "ele_0_NOMINAL_EleEffSF_e26_lhtight_ivarloose_L1EM22VHI_OR_e60_lhmedium_L1EM22VHI_OR_e140_lhloose_L1EM22VHI_TightLLH_d0z0_v15_isolTight_VarRad_2022"
-            elif per in [22, 23, 24]:
-                var_name = "ele_0_NOMINAL_EleEffSF_e26_lhtight_ivarloose_L1EM22VHI_OR_e60_lhmedium_L1EM22VHI_OR_e140_lhloose_L1EM22VHI_TightLLH_d0z0_v15_isolTight_VarRad_2022"
+            if per in [15, 16, 17, 18]:
+                var_name = "ele_0_NOMINAL_EleEffSF_SINGLE_E_2015_e24_lhmedium_L1EM20VH_OR_e60_lhmedium_OR_e120_lhloose_2016_2018_e26_lhtight_nod0_ivarloose_OR_e60_lhmedium_nod0_OR_e140_lhloose_nod0_TightLLH_d0z0_v13_isolTight"
+            elif per == 22:
+                var_name = "ele_0_NOMINAL_EleEffSF_e26_lhtight_ivarloose_L1EM22VHI_OR_e60_lhmedium_L1EM22VHI_OR_e140_lhloose_L1EM22VHI_TightLLH_isolTight_VarRad_2022"
+            elif per == 23:
+                var_name = "ele_0_NOMINAL_EleEffSF_e26_lhtight_ivarloose_L1eEM26M_OR_e60_lhmedium_L1eEM26M_OR_e140_lhloose_L1eEM26M_TightLLH_isolTight_VarRad_2023"
+            elif per == 24:
+                var_name = "ele_0_NOMINAL_EleEffSF_e26_lhtight_ivarloose_L1eEM26M_OR_e60_lhmedium_L1eEM26M_OR_e140_lhloose_L1eEM26M_TightLLH_isolTight_VarRad_2024"
             else:
                 var_name = None
 
@@ -262,13 +282,13 @@ def electron_scale_factors(ttree, akarr, entry_start, entry_stop, sample, logger
 
         # Apply electron charge ID scale factor.
         logger.info("Reading and applying electron charge ID scale factor")
-        read(ttree, akarr, f"ele_{iel}_NOMINAL_EleEffSF_ChargeID_TightLLH_d0z0_v13_FCTight_ECIDSloose", entry_start, entry_stop)
-        weight = weight * akarr[f"ele_{iel}_NOMINAL_EleEffSF_ChargeID_TightLLH_d0z0_v13_FCTight_ECIDSloose"]
+        read(ttree, akarr, f"ele_{iel}_NOMINAL_EleEffSF_ChargeID_MediumLLH_d0z0_v13_FCLoose", entry_start, entry_stop)
+        weight = weight * akarr[f"ele_{iel}_NOMINAL_EleEffSF_ChargeID_MediumLLH_d0z0_v13_FCLoose"]
 
         # Apply electron isolation scale factor.
         logger.info("Reading and applying electron isolation scale factor")
-        read(ttree, akarr, f"ele_{iel}_NOMINAL_EleEffSF_Isolation_TightLLH_d0z0_v15_isolTight_VarRad", entry_start, entry_stop)
-        weight = weight * akarr[f"ele_{iel}_NOMINAL_EleEffSF_Isolation_TightLLH_d0z0_v15_isolTight_VarRad"]
+        read(ttree, akarr, f"ele_{iel}_NOMINAL_EleEffSF_Isolation_tight_Tight_VarRad", entry_start, entry_stop)
+        weight = weight * akarr[f"ele_{iel}_NOMINAL_EleEffSF_Isolation_tight_Tight_VarRad"]
 
         # Apply electron reco track scale factor.
         logger.info("Reading and applying electron reco track scale factor")
@@ -316,8 +336,8 @@ def jet_scale_factors(ttree, akarr, entry_start, entry_stop, sample, logger,
     # Apply b-tagging scale factors if requested.
     if b_tagging:
         logger.info("Reading and applying b-tagging scale factors")
-        read(ttree, akarr, "jet_NOMINAL_global_effSF_GN2v01_FixedCutBEff_85", entry_start, entry_stop)
-        weight = weight * akarr["jet_NOMINAL_global_effSF_GN2v01_FixedCutBEff_85"]
+        read(ttree, akarr, "jet_NOMINAL_global_effSF_GN2v01_FixedCutBEff_70", entry_start, entry_stop)
+        weight = weight * akarr["jet_NOMINAL_global_effSF_GN2v01_FixedCutBEff_70"]
     
     logger.info("Finished jet_scale_factors function")
     return weight
