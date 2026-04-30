@@ -77,6 +77,10 @@ def fill_histograms(ttree, akarr, mask, weight, entry_start, entry_stop, sample,
     }
 
     # Prepare masks for pt bins
+    pt_bins = [[20, 25], [25, 30], [30, 35], [35, 40], [40, 45], [45, 50], [50, 60], [60, 70], [70, 90], [90, 150], [150, 300]] # 29.4.2026
+    if sample == "FakeTau":
+        pt_bins = [[20, 35], [35, 50], [50, 90], [90, 150], [150, 300]] # 29.4.2026
+
     pt_bins = [[20, 25], [25, 30], [30, 35], [35, 40], [40, 45], [45, 50], [50, 55], [55, 60], [60, 65], [65, 70], [70, 75], [75, 80], [80, 85], [85, 90], [90, 95], [95, 100], [100, 110], [110, 120], [120, 130], [130, 140], [140, 150], [150, 160], [160, 170], [170, 180], [180, 190], [190, 200], [200, 250], [250, 300]]
     if sample == "FakeTau":
         pt_bins = [[20, 25], [25, 30], [30, 35], [35, 40], [40, 45], [45, 50], [50, 60], [60, 70], [70, 90], [90, 120], [120, 150], [150, 200], [200, 300]]
@@ -113,27 +117,31 @@ def fill_histograms(ttree, akarr, mask, weight, entry_start, entry_stop, sample,
         for trig_key, trig_mask in trig_masks.items():
             for dm_key, dm_mask in dm_masks.items():
                 for pt_key, pt_mask in pt_masks.items():
-                    # for eta_key, eta_mask in eta_masks.items():
-                    #     combined_mask = mask & id_mask & dm_mask & pt_mask & trig_mask & eta_mask
-                    #     hist_name = f"{id_key}_{trig_key}_{sample}_{dm_key}_{eta_key}_{pt_key}"
-                    combined_mask = mask & id_mask & dm_mask & pt_mask & trig_mask
-                    hist_name = f"{id_key}_{trig_key}_{sample}_{dm_key}_{pt_key}"
-                    # h = hist.Hist(hist.axis.Regular(100, 0, 1, label = "q/g score"), storage = hist.storage.Weight()).fill(akarr["tau_seed_qg_score"][combined_mask], weight = weight[combined_mask])
-                    if sample != "FakeTau":
-                        h = hist.Hist(hist.axis.Regular(41, -0.01, 0.40, label = "width"), storage = hist.storage.Weight())
-                        h.fill(akarr["tau_jet_width"][combined_mask], weight = weight[combined_mask])
-                        h.view(flow = True)[1]  += h.view(flow = True)[0]
-                        h.view(flow = True)[-2] += h.view(flow = True)[-1]
-                        histos[hist_name] = h
-                    else:
-                        for pf_key, pf_mask in pf_masks.items():
-                            combined_mask_pf = combined_mask & pf_mask
-                            hist_name_pf = hist_name.replace(sample, pf_key)
-                            h = hist.Hist(hist.axis.Regular(1, 0, 1, label = "syst"), storage = hist.storage.Weight())
-                            h.fill(akarr["tau_jet_width"][combined_mask_pf], weight = weight[combined_mask_pf])
+                    # combined_mask = mask & id_mask & dm_mask & pt_mask & trig_mask
+                    # hist_name = f"{id_key}_{trig_key}_{sample}_{dm_key}_{pt_key}"
+                    for eta_key, eta_mask in eta_masks.items():
+                        combined_mask = mask & id_mask & dm_mask & pt_mask & trig_mask & eta_mask
+                        hist_name = f"{id_key}_{trig_key}_{sample}_{dm_key}_{eta_key}_{pt_key}"
+
+                        # Fill the histograms.
+                        if sample != "FakeTau":
+                            # h = hist.Hist(hist.axis.Regular(41, -0.01, 0.40, label = "width"), storage = hist.storage.Weight())
+                            # h.fill(akarr["tau_jet_width"][combined_mask], weight = weight[combined_mask])
+                            h = hist.Hist(hist.axis.Regular(100, 0, 1, label = "q/g score"), storage = hist.storage.Weight())
+                            h.fill(akarr["tau_seed_qg_score"][combined_mask], weight = weight[combined_mask])
                             h.view(flow = True)[1]  += h.view(flow = True)[0]
                             h.view(flow = True)[-2] += h.view(flow = True)[-1]
-                            histos[hist_name_pf] = h
+                            histos[hist_name] = h
+                        else:
+                            for pf_key, pf_mask in pf_masks.items():
+                                combined_mask_pf = combined_mask & pf_mask
+                                hist_name_pf = hist_name.replace(sample, pf_key)
+                                h = hist.Hist(hist.axis.Regular(1, 0, 1, label = "syst"), storage = hist.storage.Weight())
+                                # h.fill(akarr["tau_jet_width"][combined_mask_pf], weight = weight[combined_mask_pf])
+                                h.fill(akarr["tau_seed_qg_score"][combined_mask_pf], weight = weight[combined_mask_pf])
+                                h.view(flow = True)[1]  += h.view(flow = True)[0]
+                                h.view(flow = True)[-2] += h.view(flow = True)[-1]
+                                histos[hist_name_pf] = h
 
     logger.info("Finished fill_histograms function")
     return histos
