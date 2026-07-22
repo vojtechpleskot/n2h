@@ -33,6 +33,29 @@ def fill_histograms(ttree, akarr, mask, weight, entry_start, entry_stop, sample,
     # HLT_tau35_medium1_tracktwo_L1TAU20_resurrected
     # HLT_tau35_medium1_tracktwo_resurrected
 
+    # muon_triggers = {
+    #     2022 : "tau_trigmatch_HLT_mu24_ivarmedium_tau20_mediumRNN_tracktwoMVA_probe_03dRAB_L1MU14FCH",
+    #     2023 : "tau_trigmatch_HLT_mu24_ivarmedium_tau20_mediumRNN_tracktwoMVA_probe_03dRAB_L1MU14FCH",
+    #     2024 : "tau_trigmatch_HLT_mu24_ivarmedium_tau20_mediumRNN_tracktwoMVA_probe_L1cTAU20M_03dRAB_L1MU14FCH",
+    # }
+
+    # electron_triggers = {
+    #     2022 : "tau_trigmatch_HLT_e26_lhtight_ivarloose_tau20_mediumRNN_tracktwoMVA_probe_03dRAB_L1EM22VHI",
+    #     2023 : "tau_trigmatch_HLT_e26_lhtight_ivarloose_tau20_mediumRNN_tracktwoMVA_probe_L1TAU12IM_03dRAB_L1eEM26M",
+    #     2024 : "tau_trigmatch_HLT_e26_lhtight_ivarloose_tau20_mediumRNN_tracktwoMVA_probe_L1cTAU20M_03dRAB_L1eEM26M",
+    # }
+
+    # gamma_triggers = {
+    #     2022 : "tau_trigmatch_HLT_g140_loose_tau20_mediumRNN_tracktwoMVA_probe_03dRAB_L1EM22VHI",
+    #     2023 : "tau_trigmatch_HLT_g140_loose_tau20_mediumRNN_tracktwoMVA_probe_03dRAB_L1eEM26M",
+    #     2024 : "tau_trigmatch_HLT_g140_loose_tau20_mediumRNN_tracktwoMVA_probe_L1eTAU12_03dRAB_L1eEM26M",
+    # }
+
+    # jet_triggers = {
+    #     2022 : "tau_trigmatch_HLT_tau20_mediumRNN_tracktwoMVA_probe_j420_pf_ftf_preselj225_03dRAB_L1J100",
+    #     2023 : "tau_trigmatch_HLT_tau20_mediumRNN_tracktwoMVA_probe_j420_pf_ftf_preselj225_03dRAB_L1J100",
+    #     2024 : "tau_trigmatch_HLT_tau20_mediumRNN_tracktwoMVA_probe_j420_pf_ftf_preselj225_03dRAB_L1jJ160",
+    # }
 
     # Read trigger matching variables
     trig_vars = [
@@ -84,6 +107,12 @@ def fill_histograms(ttree, akarr, mask, weight, entry_start, entry_stop, sample,
     pt_bins = [[20, 25], [25, 30], [30, 35], [35, 40], [40, 45], [45, 50], [50, 55], [55, 60], [60, 65], [65, 70], [70, 75], [75, 80], [80, 85], [85, 90], [90, 95], [95, 100], [100, 110], [110, 120], [120, 130], [130, 140], [140, 150], [150, 160], [160, 170], [170, 180], [180, 190], [190, 200], [200, 250], [250, 300]]
     if sample == "FakeTau":
         pt_bins = [[20, 25], [25, 30], [30, 35], [35, 40], [40, 45], [45, 50], [50, 60], [60, 70], [70, 90], [90, 120], [120, 150], [150, 200], [200, 300]]
+
+    # # For testing purposes
+    # pt_bins = [[25, 35], [35, 50]]
+    # if sample == "FakeTau":
+    #     pt_bins = [[20, 35], [35, 50]]
+
     pt_masks = {}
     for b in pt_bins:
         pt_masks[f'pt{b[0]}-{b[1]}'] = (akarr["tau_p4"].pt >= b[0]) & (akarr["tau_p4"].pt < b[1])

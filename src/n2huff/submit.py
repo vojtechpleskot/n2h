@@ -54,29 +54,13 @@ def slurm(cfg: n2huff.configuration.SchedulerConfig, jobs: List[Dict[str, Any]])
         All output of each job is saved to the output directory defined in the configuration.
     """
 
+
     for job in jobs:
 
         # Pickle the job configuration.
         job_file_name = f"{job['job_dir']}/job.pkl"
         with open(job_file_name, "wb") as f:
             pickle.dump(job, f)
-
-        # Prepare the job submission bash script.
-        bash_script_name = f"{job['job_dir']}/job.sh"
-        with open(bash_script_name, "w") as f:
-            f.write("#!/bin/bash\n")
-            f.write(f"#SBATCH --partition={cfg.partition}\n")
-            f.write(f"#SBATCH --job-name={job['job_name']}\n")
-            f.write(f"#SBATCH --output={job['job_dir']}/slurm-%j.out\n")
-            f.write(f"#SBATCH --error={job['job_dir']}/slurm-%j.err\n")
-            f.write(f"#SBATCH --ntasks={cfg.ntasks}\n")
-            f.write(f"#SBATCH --cpus-per-task={cfg.cpus_per_task}\n")
-            f.write(f"#SBATCH --time={cfg.time}\n")
-            f.write(f"#SBATCH --mem={cfg.mem}\n")
-            f.write(f"cd {os.getcwd()}\n")
-            f.write("source venv/bin/activate\n")
-            f.write(f"cd {job['job_dir']}\n")
-            f.write(f"python job.py\n")
 
         # Prepare the job submission python script.
         # It retrieves the job configuration from the pickled file and runs the run_job function.
@@ -88,6 +72,39 @@ def slurm(cfg: n2huff.configuration.SchedulerConfig, jobs: List[Dict[str, Any]])
             f.write(f"with open('{job_file_name}', 'rb') as f:\n")
             f.write("    job = pickle.load(f)\n")
             f.write("n2huff.job.run_job(**job)\n")
+
+    # Prepare the job submission bash script.
+    # Note that this is done outside the loop, since we are submitting a job array,
+    # so only one bash script is needed.
+    # Note that all the job directories have the same parent directory.
+    if len(jobs) > 0:
+        run_dir = f"{jobs[0]['job_dir']}/.."
+
+        # For the submission of the job array:
+        # map each job index to the corresponding job directory.
+        # The dir names will be read using sed.
+        with open(f'{run_dir}/folders.txt', 'w') as f:
+            for job in jobs:
+                f.write(f"{job['job_dir']}\n")
+
+        # Prepare the job array submission bash script.
+        bash_script_name = f"{run_dir}/job.sh"
+        with open(bash_script_name, "w") as f:
+            f.write("#!/bin/bash\n")
+            f.write(f"#SBATCH --array=1-{len(jobs)}\n")
+            f.write(f"#SBATCH --partition={cfg.partition}\n")
+            f.write(f"#SBATCH --job-name=n2h\n")
+            f.write(f"#SBATCH --output={run_dir}/job_%a/slurm.out\n")
+            f.write(f"#SBATCH --error={run_dir}/job_%a/slurm.err\n")
+            f.write(f"#SBATCH --ntasks={cfg.ntasks}\n")
+            f.write(f"#SBATCH --cpus-per-task={cfg.cpus_per_task}\n")
+            f.write(f"#SBATCH --time={cfg.time}\n")
+            f.write(f"#SBATCH --mem={cfg.mem}\n")
+            f.write(f"cd {os.getcwd()}\n")
+            f.write("source venv/bin/activate\n")
+            f.write(f"FOLDER=$(sed -n \"${{SLURM_ARRAY_TASK_ID}}p\" {run_dir}/folders.txt)\n")
+            f.write(f"cd $FOLDER\n")
+            f.write(f"python job.py\n")
 
         # Run the slurm job submission command.
         os.system(f"{cfg.command} {bash_script_name}")

@@ -372,17 +372,17 @@ def mj_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
     return mask
 
 
+def wmunu_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
+          jvt = None):
 
-def wmunu(ttree, akarr, entry_start, entry_stop, sample, logger):
-
-    logger.info("In the wmunu selection function")
+    logger.info("In the wmunu_selection function")
 
     # Start with a mask that selects all events.
     mask = ak.Array([True] * len(akarr))
 
     mask = mask & basic_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
                                   n_e = 0, n_mu = 1, n_ph = 0, n_tau = 1,
-                                  eveto = 'l')
+                                  eveto = 'l', jvt = jvt)
 
     # Apply muon trigger selection
     mask = mask & muon_trigger(ttree, akarr, entry_start, entry_stop, sample, logger)
@@ -403,41 +403,20 @@ def wmunu(ttree, akarr, entry_start, entry_stop, sample, logger):
     read_vector(ttree, akarr, "tau_p4", entry_start, entry_stop)
     mask = mask & (akarr["tau_p4"].deltaR(akarr["muon_0_p4"]) > 0.4)
 
-    logger.info("Finished wmunu selection function")
+    logger.info("Finished the wmunu_selection function")
     return mask
 
-def wmunu3j(ttree, akarr, entry_start, entry_stop, sample, logger):
+def zmm_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
+                  jvt = None):
 
-    logger.info("In the wmunu3j selection function")
-
-    # Start with a mask that selects all events.
-    mask = ak.Array([True] * len(akarr))
-
-    mask = mask & wmunu(ttree, akarr, entry_start, entry_stop, sample, logger)
-
-    # Number of b-jets cut.
-    logger.info(f"Reading number of b-jets and applying n_b >= 1 selection")
-    read(ttree, akarr, "n_bjets_GN2v01_FixedCutBEff_70", entry_start, entry_stop)
-    mask = mask & (akarr["n_bjets_GN2v01_FixedCutBEff_70"] >= 1)
-
-    # Number of jets cut.
-    logger.info(f"Reading number of jets and applying n_jets >= 3 selection")
-    read(ttree, akarr, "n_jets", entry_start, entry_stop)
-    mask = mask & (akarr["n_jets"] >= 3)
-
-    logger.info("Finished wmunu3j selection function")
-    return mask
-
-def zmm(ttree, akarr, entry_start, entry_stop, sample, logger):
-
-    logger.info("In the zmm selection function")
+    logger.info("In the zmm_selection function")
 
     # Start with a mask that selects all events.
     mask = ak.Array([True] * len(akarr))
 
     mask = mask & basic_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
                                   n_e = 0, n_mu = 2, n_ph = 0, n_tau = 1, n_b = 0,
-                                  eveto = 'l', jvt = 'h')
+                                  eveto = 'l', jvt = jvt)
 
     # Apply muon trigger selection
     mask = mask & muon_trigger(ttree, akarr, entry_start, entry_stop, sample, logger)
@@ -464,19 +443,20 @@ def zmm(ttree, akarr, entry_start, entry_stop, sample, logger):
     dimuon_mass = (akarr["muon_0_p4"] + akarr["muon_1_p4"]).mass
     mask = mask & (dimuon_mass > 76.0) & (dimuon_mass < 106.0)
 
-    logger.info("Finished zmm selection function")
+    logger.info("Finished the zmm_selection function")
     return mask
 
-def ttbar(ttree, akarr, entry_start, entry_stop, sample, logger):
+def ttbar_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
+                    jvt = None):
 
-    logger.info("In the ttbar selection function")
+    logger.info("In the ttbar_selection function")
 
     # Start with a mask that selects all events.
     mask = ak.Array([True] * len(akarr))
 
     mask = mask & basic_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
                                   n_e = 1, n_mu = 1, n_ph = 0, n_tau = 1,
-                                  eveto = 'l', jvt = 'h')
+                                  eveto = 'l', jvt = jvt)
 
     # Electron trigger
     mask = mask & electron_trigger(ttree, akarr, entry_start, entry_stop, sample, logger)
@@ -505,27 +485,91 @@ def ttbar(ttree, akarr, entry_start, entry_stop, sample, logger):
     read(ttree, akarr, "n_bjets_GN2v01_FixedCutBEff_85", entry_start, entry_stop)
     mask = mask & (akarr["n_bjets_GN2v01_FixedCutBEff_85"] >= 1)
 
-    logger.info("Finished ttbar selection function")
+    logger.info("Finished the ttbar_selection function")
+    return mask
+
+def zmm(ttree, akarr, entry_start, entry_stop, sample, logger):
+    logger.info("In the zmm selection function")
+    mask = zmm_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
+                         jvt = 'h')
+    logger.info("Finished the zmm selection function")
+    return mask
+
+def zmml(ttree, akarr, entry_start, entry_stop, sample, logger):
+    logger.info("In the zmml selection function")
+    mask = zmm_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
+                         jvt = 'l')
+    logger.info("Finished the zmml selection function")
+    return mask
+
+def ttbar(ttree, akarr, entry_start, entry_stop, sample, logger):
+
+    logger.info("In the ttbar selection function")
+
+    mask = ttbar_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
+                           jvt = 'h')
+
+    logger.info("Finished the ttbar selection function")
+    return mask
+
+def ttbarl(ttree, akarr, entry_start, entry_stop, sample, logger):
+
+    logger.info("In the ttbarl selection function")
+
+    mask = ttbar_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
+                           jvt = 'l')
+
+    logger.info("Finished the ttbarl selection function")
     return mask
 
 def mjh(ttree, akarr, entry_start, entry_stop, sample, logger):
-
     logger.info("In the mjh selection function")
-
     mask = mj_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
                         jvt = 'h')
-
-    logger.info("Finished mjh selection function")
+    logger.info("Finished the mjh selection function")
     return mask
 
 def mjl(ttree, akarr, entry_start, entry_stop, sample, logger):
-
     logger.info("In the mjl selection function")
-
     mask = mj_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
                         jvt = 'l')
+    logger.info("Finished the mjl selection function")
+    return mask
 
-    logger.info("Finished mjl selection function")
+def wmunu(ttree, akarr, entry_start, entry_stop, sample, logger):
+    logger.info("In the wmunu selection function")
+    mask = wmunu_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
+                           jvt = 'h')
+    logger.info("Finished the wmunu selection function")
+    return mask
+
+def wmunul(ttree, akarr, entry_start, entry_stop, sample, logger):
+    logger.info("In the wmunul selection function")
+    mask = wmunu_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
+                           jvt = 'l')
+    logger.info("Finished the wmunul selection function")
+    return mask
+
+def wmunu3j(ttree, akarr, entry_start, entry_stop, sample, logger):
+
+    logger.info("In the wmunu3j selection function")
+
+    # Start with a mask that selects all events.
+    mask = ak.Array([True] * len(akarr))
+
+    mask = mask & wmunu(ttree, akarr, entry_start, entry_stop, sample, logger)
+
+    # Number of b-jets cut.
+    logger.info(f"Reading number of b-jets and applying n_b >= 1 selection")
+    read(ttree, akarr, "n_bjets_GN2v01_FixedCutBEff_70", entry_start, entry_stop)
+    mask = mask & (akarr["n_bjets_GN2v01_FixedCutBEff_70"] >= 1)
+
+    # Number of jets cut.
+    logger.info(f"Reading number of jets and applying n_jets >= 3 selection")
+    read(ttree, akarr, "n_jets", entry_start, entry_stop)
+    mask = mask & (akarr["n_jets"] >= 3)
+
+    logger.info("Finished the wmunu3j selection function")
     return mask
 
 def truth_matching(ttree, akarr, entry_start, entry_stop, sample, logger):

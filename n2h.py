@@ -178,7 +178,7 @@ def main(cfg) -> None:
                         logger.debug(f"Output file {output_file_copied} already exists. Skipping job {job_name}.")
                         output_files[sample][dataset][file].append(output_file_copied)
                     else:
-                        logger.info(f"Prepared job {job_name} for submission.")
+                        logger.debug(f"Prepared job {job_name} for submission.")
                         jobs.append(job)
 
     # Submit the jobs.
@@ -410,15 +410,15 @@ def main(cfg) -> None:
                     file.write(f'  values: {h.values().tolist()}\n')
                     file.write(f'  variances: {h.variances().tolist()}\n')
 
-    # ---------------------------------------------------------------
-    # Create plots.
-    # ---------------------------------------------------------------
+    # # ---------------------------------------------------------------
+    # # Create plots.
+    # # ---------------------------------------------------------------
 
-    # Load the plotting module
-    if "Data" in final_histograms and "RealTau" in final_histograms:
-        logger.info("Plotting nominal histograms")
-        plot_module = importlib.import_module(cfg.plot.module)
-        getattr(plot_module, cfg.plot.plot_function)(final_histograms_file, output_dir, logger)
+    # # Load the plotting module
+    # if "Data" in final_histograms and "RealTau" in final_histograms:
+    #     logger.info("Plotting nominal histograms")
+    #     plot_module = importlib.import_module(cfg.plot.module)
+    #     getattr(plot_module, cfg.plot.plot_function)(final_histograms_file, output_dir, logger)
 
     # Print a message about the successful run.
     logger.info("n2huff run successfully.")
