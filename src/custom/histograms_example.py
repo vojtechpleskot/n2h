@@ -3,7 +3,7 @@ import hist
 import n2huff.utils
 import awkward as ak
 
-def fill_histograms(ttree, akarr, mask, weight, entry_start, entry_stop, sample, logger):
+def fill_histograms(ttree, akarr, mask, weight, entry_start, entry_stop, sample, logger, trigger):
 
     logger.info("Starting the fill_histograms function")
     
@@ -21,11 +21,8 @@ def fill_histograms(ttree, akarr, mask, weight, entry_start, entry_stop, sample,
     n2huff.utils.read(ttree, akarr, "tau_seed_width", entry_start, entry_stop)
     n2huff.utils.read(ttree, akarr, "tau_jet_width", entry_start, entry_stop)
     n2huff.utils.read(ttree, akarr, "tau_seed_flavorlabel_part", entry_start, entry_stop)
-    # n2huff.utils.read(ttree, akarr, "tau_trigmatch_HLT_mu24_ivarmedium_tau25_mediumRNN_tracktwoMVA_probe_03dRAB_L1MU14FCH", entry_start, entry_stop)
-    # logger.info(f"tau_nn_decay_mode: {akarr['tau_nn_decay_mode']}")
-    # logger.info(f"tau_jet_GNTauL_v0prune: {akarr['tau_jet_GNTauL_v0prune']}")
-    # logger.info(f"tau_n_charged_tracks: {akarr['tau_n_charged_tracks']}")
-    # logger.info(f"tau_trigmatch_HLT_mu24_ivarmedium_tau25_mediumRNN_tracktwoMVA_probe_03dRAB_L1MU14FCH: {akarr['tau_trigmatch_HLT_mu24_ivarmedium_tau25_mediumRNN_tracktwoMVA_probe_03dRAB_L1MU14FCH']}")
+    if trigger != "":
+        n2huff.utils.read(ttree, akarr, trigger, entry_start, entry_stop)
 
     # # run 2 tau trig matching variables
     # HLT_tau25_medium1_tracktwo_L1TAU12_resurrected
@@ -34,15 +31,15 @@ def fill_histograms(ttree, akarr, mask, weight, entry_start, entry_stop, sample,
     # HLT_tau35_medium1_tracktwo_resurrected
 
     # muon_triggers = {
-    #     2022 : "tau_trigmatch_HLT_mu24_ivarmedium_tau20_mediumRNN_tracktwoMVA_probe_03dRAB_L1MU14FCH",
-    #     2023 : "tau_trigmatch_HLT_mu24_ivarmedium_tau20_mediumRNN_tracktwoMVA_probe_03dRAB_L1MU14FCH",
-    #     2024 : "tau_trigmatch_HLT_mu24_ivarmedium_tau20_mediumRNN_tracktwoMVA_probe_L1cTAU20M_03dRAB_L1MU14FCH",
+    #     2022 : "tau_trigmatch_HLT_mu24_ivarmedium_tau25_mediumRNN_tracktwoMVA_probe_03dRAB_L1MU14FCH",
+    #     2023 : "tau_trigmatch_HLT_mu24_ivarmedium_tau25_mediumRNN_tracktwoMVA_probe_03dRAB_L1MU14FCH",
+    #     2024 : "tau_trigmatch_HLT_mu24_ivarmedium_tau25_mediumRNN_tracktwoMVA_probe_L1cTAU20M_03dRAB_L1MU14FCH",
     # }
 
     # electron_triggers = {
-    #     2022 : "tau_trigmatch_HLT_e26_lhtight_ivarloose_tau20_mediumRNN_tracktwoMVA_probe_03dRAB_L1EM22VHI",
-    #     2023 : "tau_trigmatch_HLT_e26_lhtight_ivarloose_tau20_mediumRNN_tracktwoMVA_probe_L1TAU12IM_03dRAB_L1eEM26M",
-    #     2024 : "tau_trigmatch_HLT_e26_lhtight_ivarloose_tau20_mediumRNN_tracktwoMVA_probe_L1cTAU20M_03dRAB_L1eEM26M",
+    #     2022 : "tau_trigmatch_HLT_e26_lhtight_ivarloose_tau25_mediumRNN_tracktwoMVA_probe_03dRAB_L1EM22VHI",
+    #     2023 : "tau_trigmatch_HLT_e26_lhtight_ivarloose_tau25_mediumRNN_tracktwoMVA_probe_L1TAU12IM_03dRAB_L1eEM26M",
+    #     2024 : "tau_trigmatch_HLT_e26_lhtight_ivarloose_tau25_mediumRNN_tracktwoMVA_probe_L1cTAU20M_03dRAB_L1eEM26M",
     # }
 
     # gamma_triggers = {
@@ -57,17 +54,7 @@ def fill_histograms(ttree, akarr, mask, weight, entry_start, entry_stop, sample,
     #     2024 : "tau_trigmatch_HLT_tau20_mediumRNN_tracktwoMVA_probe_j420_pf_ftf_preselj225_03dRAB_L1jJ160",
     # }
 
-    # Read trigger matching variables
-    trig_vars = [
-        "tau_trigmatch_HLT_e26_lhtight_ivarloose_tau35_mediumRNN_tracktwoMVA_probe_L1TAU20IM_03dRAB_L1eEM26M",
-        # "tau_trigmatch_HLT_g140_loose_tau20_mediumRNN_tracktwoMVA_probe_03dRAB_L1EM22VHI",
-        # "tau_trigmatch_HLT_g140_loose_tau20_mediumRNN_tracktwoMVA_probe_03dRAB_L1eEM26M",
-        "tau_trigmatch_HLT_mu24_ivarmedium_tau20_mediumRNN_tracktwoMVA_probe_03dRAB_L1MU14FCH",
-        "tau_trigmatch_HLT_tau20_mediumRNN_tracktwoMVA_probe_j420_pf_ftf_preselj225_03dRAB_L1J100",
-    ]
-    for var in trig_vars:
-        if var in ttree:
-            n2huff.utils.read(ttree, akarr, var, entry_start, entry_stop)
+    logger.info("Preparing masks for histogram categories")
 
     # Prepare masks for abseta bins
     eta_masks = {
@@ -75,14 +62,6 @@ def fill_histograms(ttree, akarr, mask, weight, entry_start, entry_stop, sample,
         'eta1.52-2.5' : (abs(akarr["tau_p4"].eta) >= 1.52) & (abs(akarr["tau_p4"].eta) < 2.5),
     }
     
-    # # Prepare masks for prongs
-    # prong_masks = {
-    #     1 : akarr["tau_n_charged_tracks"] == 1,
-    #     3 : akarr["tau_n_charged_tracks"] == 3,
-    # }
-
-    logger.info("Preparing masks for histogram categories")
-
     # Prepare masks for decay modes
     dm_bins = [[0, 2], [3, 4]]
     dm_masks = {}
@@ -109,24 +88,19 @@ def fill_histograms(ttree, akarr, mask, weight, entry_start, entry_stop, sample,
         pt_bins = [[20, 25], [25, 30], [30, 35], [35, 40], [40, 45], [45, 50], [50, 60], [60, 70], [70, 90], [90, 120], [120, 150], [150, 200], [200, 300]]
 
     # # For testing purposes
-    # pt_bins = [[25, 35], [35, 50]]
+    # pt_bins = [[25, 35]]
     # if sample == "FakeTau":
-    #     pt_bins = [[20, 35], [35, 50]]
+    #     pt_bins = [[20, 35]]
 
     pt_masks = {}
     for b in pt_bins:
         pt_masks[f'pt{b[0]}-{b[1]}'] = (akarr["tau_p4"].pt >= b[0]) & (akarr["tau_p4"].pt < b[1])
 
-    # Prepare masks for trigger matching
-    # Create the trigger-matching mask as logical OR of all trigger matching variables
-    trig_match_mask = ak.Array([False] * len(akarr))
-    for var in trig_vars:
-        if var in akarr.fields:
-            trig_match_mask = trig_match_mask | (akarr[var] == 1)
-    trig_masks = {
-        "Trig" : trig_match_mask,
-        "noTrig" : ak.Array([True] * len(akarr)),
-    }
+    # Prepare the trigger matching mask
+    if trigger == "":
+        trig_masks = {"noTrig" : ak.Array([True] * len(akarr))}
+    else:
+        trig_masks = {"Trig" : akarr[trigger] == 1}
 
     # Prepare masks for parton flavours, if it is the 'FakeTau' sample
     if sample == "FakeTau":
@@ -146,8 +120,6 @@ def fill_histograms(ttree, akarr, mask, weight, entry_start, entry_stop, sample,
         for trig_key, trig_mask in trig_masks.items():
             for dm_key, dm_mask in dm_masks.items():
                 for pt_key, pt_mask in pt_masks.items():
-                    # combined_mask = mask & id_mask & dm_mask & pt_mask & trig_mask
-                    # hist_name = f"{id_key}_{trig_key}_{sample}_{dm_key}_{pt_key}"
                     for eta_key, eta_mask in eta_masks.items():
                         combined_mask = mask & id_mask & dm_mask & pt_mask & trig_mask & eta_mask
                         hist_name = f"{id_key}_{trig_key}_{sample}_{dm_key}_{eta_key}_{pt_key}"

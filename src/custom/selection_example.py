@@ -132,12 +132,13 @@ def muon_trigger(ttree, akarr, entry_start, entry_stop, sample, logger):
 
     # Read run number
     logger.info("Reading run number")
-    read(ttree, akarr, "run_number", entry_start, entry_stop)
+    rn_name = "run_number" if sample == "Data" else "NOMINAL_pileup_random_run_number"
+    read(ttree, akarr, rn_name, entry_start, entry_stop)
 
     # Apply the period-dependent trigger selections
     for per in data_periods:
         m_pt   = akarr["muon_0_p4"].pt > pt_min[per]
-        m_run  = (akarr["run_number"] >= data_periods[per][0]) & (akarr["run_number"] <= data_periods[per][1])
+        m_run  = (akarr[rn_name] >= data_periods[per][0]) & (akarr[rn_name] <= data_periods[per][1])
         m_trig = ak.Array([False] * len(akarr))
         for trig in triggers[per]:
             if trig in ttree.keys():
@@ -212,12 +213,13 @@ def electron_trigger(ttree, akarr, entry_start, entry_stop, sample, logger):
 
     # Read run number
     logger.info("Reading run number")
-    read(ttree, akarr, "run_number", entry_start, entry_stop)
+    rn_name = "run_number" if sample == "Data" else "NOMINAL_pileup_random_run_number"
+    read(ttree, akarr, rn_name, entry_start, entry_stop)
 
     # Apply the period-dependent trigger selections
     for per in data_periods:
         m_pt   = akarr["ele_0_p4"].pt > pt_min[per]
-        m_run  = (akarr["run_number"] >= data_periods[per][0]) & (akarr["run_number"] <= data_periods[per][1])
+        m_run  = (akarr[rn_name] >= data_periods[per][0]) & (akarr[rn_name] <= data_periods[per][1])
         m_trig = ak.Array([False] * len(akarr))
         for trig in triggers[per]:
             if trig in ttree.keys():
@@ -297,12 +299,13 @@ def jet_trigger(ttree, akarr, entry_start, entry_stop, sample, logger):
 
     # Read run number
     logger.info("Reading run number")
-    read(ttree, akarr, "run_number", entry_start, entry_stop)
+    rn_name = "run_number" if sample == "Data" else "NOMINAL_pileup_random_run_number"
+    read(ttree, akarr, rn_name, entry_start, entry_stop)
 
     # Apply the period-dependent trigger selections
     for per in data_periods:
         m_pt   = ak.fill_none(j0.pt > pt_min[per], False)
-        m_run  = (akarr["run_number"] >= data_periods[per][0]) & (akarr["run_number"] <= data_periods[per][1])
+        m_run  = (akarr[rn_name] >= data_periods[per][0]) & (akarr[rn_name] <= data_periods[per][1])
         m_trig = ak.Array([False] * len(akarr))
         for trig in triggers[per]:
             if trig in ttree.keys():

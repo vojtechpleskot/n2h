@@ -128,6 +128,7 @@ class HistoConfig:
 
     module             : str       = field(default = "")
     fill_function      : str       = field(default = "")
+    trigger            : str       = field(default = "")
 
 @dataclass
 class DatasetsConfig:

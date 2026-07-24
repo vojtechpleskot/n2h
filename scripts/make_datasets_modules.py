@@ -46,6 +46,20 @@
 # python scripts/make_datasets_modules.py -ibp --run2 --run3
 # python scripts/make_datasets_modules.py -ibp -i /work/ucjf-atlas/plesv6am/data_fttf_rel22/zmm/zmunu_run3.txt -f gta233 -fn zmm --run2
 # d=/home/plesv6am/git/n2huff; python ${d}/scripts/make_datasets_modules.py -ilj --run2 --run3 -i gamma_il.txt gamma.txt mj.txt ttbar_20260206.txt wmunu_il.txt wmunu.txt zmm_20260206.txt -r2rt ${d}/scripts/dsids/realtau_run2.txt -r3rt ${d}/scripts/dsids/realtau_run3.txt -o output --remove_duplicates # After running this, I replaced wmunu data24 made by ilongari (140 failed jobs as of 21.1.2026) with the one made by rgleason (10 failed jobs), which is more complete.
+#
+# ------------------------
+# PREPARATION OF THE TRIGGER-MATCHING DATASETS FILES ON 23.7.2026
+# ------------------------
+#
+# d=/home/plesv6am/git/n2huff
+# cd $d
+# source venv/bin/activate
+# cd datasets
+# opts="-ilj --run3 -i gamma_il.txt gamma.txt mj.txt ttbar_20260206.txt wmunu_il.txt wmunu.txt zmm_20260206.txt data_nikolai.txt -r3rt ${d}/scripts/dsids/realtau_run3.txt --remove_duplicates"
+# python ${d}/scripts/make_datasets_modules.py $opts -o 2022 -r3r r14622 r15540 -r3d data22_13p6TeV -t
+# python ${d}/scripts/make_datasets_modules.py $opts -o 2023 -r3r r14799 r15224 r15530 -r3d data23_13p6TeV -t
+# python ${d}/scripts/make_datasets_modules.py $opts -o 2024 -r3r r16083 -r3d data24_13p6TeV -t
+# 
 
 import argparse
 import inspect
@@ -62,6 +76,7 @@ parser.add_argument('-i', '--input_files', type = str, nargs = '+',
                     help = 'Path to the input text file(s) containing the list of output datasets. One or more files can be provided separated by spaces. E.g. `-i file1.txt file2.txt`. If multiple files are provided, their contents will be added together.')
 parser.add_argument('-ibp', '--ibigpanda', action = 'store_true', help = 'If set, read the datasets from BigPanda output text files.')
 parser.add_argument('-ilj', '--ilistjobs', action = 'store_true', help = 'If set, read the datasets from listJobs output text files.')
+parser.add_argument('-t', '--trig', action = 'store_true', help = 'If set, read the data datasets from a list of Nikolai\'s datasets containing the trigger-matching information.')
 parser.add_argument('-o', '--output_dir', type = str,
                     default = 'src/custom/',
                     help = 'Path to the output directory where the Python modules will be created.')
@@ -209,8 +224,6 @@ def read_datasets_listjobs(input_files: List[str]) -> List[str]:
                 line = line.strip()
                 passes = True
                 if 'user' not in line: passes = False
-                if 'DAOD' not in line: passes = False
-                if not any(filter in line for filter in args.filters): passes = False
                 if not (any(rtag in line for rtag in args.run2_rtags) or
                         any(rtag in line for rtag in args.run3_rtags) or
                         any(data in line for data in args.run2_data) or
@@ -363,6 +376,34 @@ def filter_datasets_data(filter: str, run2: bool = False, run3: bool = False) ->
                 filtered_datasets.append(ds)
             if run3 and any(data in ds for data in args.run3_data):
                 filtered_datasets.append(ds)
+
+    # Nikolai provided data ntuples with the trigger-matching info.
+    # The following code replaces filtered datasets with the ones provided by Nikolai, if they exist.
+    if args.trig:
+        filtered_datasets = []
+        # Mapping of Iacopo and Riley's filters to Nikolai's filters
+        if filter == "gta233":
+            nikolai_filter = "ffzmmtau"
+        elif filter == "gta235":
+            nikolai_filter = "ffjetgamma"
+        elif filter == "gta236":
+            nikolai_filter = "ffmuhad"
+        elif filter == "gta238":
+            nikolai_filter = "ffmjtau"
+        elif filter == "gta260":
+            nikolai_filter = "ffttbartau"
+        else:
+            raise ValueError(f"Unknown filter: {filter}")
+        # Loop over the datasets.
+        for ds in sorted(datasets):
+            print(ds)
+            if nikolai_filter in ds:
+                if run2 and any(data in ds for data in args.run2_data):
+                    filtered_datasets.append(ds)
+                if run3 and any(data in ds for data in args.run3_data):
+                    filtered_datasets.append(ds)
+
+    # Return the filtered datasets sorted.
     return sorted(filtered_datasets)
 
 def filter_datasets_mc(filter: str, dsids: List[str], run2: bool = False, run3: bool = False) -> List[str]:

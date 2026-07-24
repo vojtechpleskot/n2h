@@ -23,6 +23,7 @@ analysis:
 histo:
   module        : "custom.histograms_example"
   fill_function : "fill_histograms"
+  trigger       : ""
 
 disc_var:
   name     : "tau_seed_qg_score"

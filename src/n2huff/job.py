@@ -118,7 +118,7 @@ def run_job(
             # Load the histogramming module
             logger.info("Filling histograms")
             histo_module = importlib.import_module(histo_cfg.module)
-            histos = getattr(histo_module, histo_cfg.fill_function)(ttree, akarr, mask, weight, entry_start, entry_stop, sample, logger)
+            histos = getattr(histo_module, histo_cfg.fill_function)(ttree, akarr, mask, weight, entry_start, entry_stop, sample, logger, histo_cfg.trigger)
 
         # Save the histograms to a pickle file in the job directory.
         logger.info("Saving histograms to pickle file")

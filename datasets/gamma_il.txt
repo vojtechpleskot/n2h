@@ -1,0 +1,49 @@
+Importing pbook...
+...done
+Creating instance of the PBookCore class...
+...done
+Tasks for user: Iacopo Longarini
+Showing only max 100000 tasks in last 200 days. One can set "--nDays N" to see tasks in last N days, and "--limit M" to see at most M latest tasks
+--------------------------
+Tasks matching your query:
+--------------------------
+[39muser.ilongari.mc20_13TeV.364702.Pythia8EvtGen_A14NNPDF23LO_jetjet_JZ2WithSW.deriv.DAOD_PHYS.e7142_s3681_r13144_p7018_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.601185.PhPy8EG_AZNLO_Wplustaunu.deriv.DAOD_PHYS.e8514_s4162_r14622_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.601185.PhPy8EG_AZNLO_Wplustaunu.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.601187.PhPy8EG_AZNLO_Wminusmunu.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.601189.PhPy8EG_AZNLO_Zee.deriv.DAOD_PHYS.e8514_s4162_r15540_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.601190.PhPy8EG_AZNLO_Zmumu.deriv.DAOD_PHYS.e8514_s4159_r15530_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.601354.PhPy8EG_tW_dyn_DR_dil_top.deriv.DAOD_PHYS.e8551_s4369_r16083_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.700774.Sh_2214_munugamma.deriv.DAOD_PHYS.e8514_s4162_r14622_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.700774.Sh_2214_munugamma.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.700775.Sh_2214_taunugamma.deriv.DAOD_PHYS.e8514_s4162_r14622_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.700776.Sh_2214_nunugamma.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.700777.Sh_2214_Wenu_maxHTpTV2_BFilter.deriv.DAOD_PHYS.e8514_s4159_r15224_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.700780.Sh_2214_Wmunu_maxHTpTV2_BFilter.deriv.DAOD_PHYS.e8514_s4159_r15224_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.700781.Sh_2214_Wmunu_maxHTpTV2_CFilterBVeto.deriv.DAOD_PHYS.e8514_s4159_r15224_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.700783.Sh_2214_Wtaunu_maxHTpTV2_BFilter.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.700784.Sh_2214_Wtaunu_maxHTpTV2_CFilterBVeto.deriv.DAOD_PHYS.e8514_s4159_r15224_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.700787.Sh_2214_Zee_maxHTpTV2_CFilterBVeto.deriv.DAOD_PHYS.e8514_s4159_r15224_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.700788.Sh_2214_Zee_maxHTpTV2_CVetoBVeto.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.700789.Sh_2214_Zmumu_maxHTpTV2_BFilter.deriv.DAOD_PHYS.e8514_s4159_r15224_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.700791.Sh_2214_Zmumu_maxHTpTV2_CVetoBVeto.deriv.DAOD_PHYS.e8514_s4159_r15530_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.700792.Sh_2214_Ztautau_maxHTpTV2_BFilter.deriv.DAOD_PHYS.e8514_s4159_r15224_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.700795.Sh_2214_Znunu_pTV2_BFilter.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.700796.Sh_2214_Znunu_pTV2_CFilterBVeto.deriv.DAOD_PHYS.e8514_s4159_r15224_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.700797.Sh_2214_Znunu_pTV2_CVetoBVeto.deriv.DAOD_PHYS.e8514_s4159_r15530_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.701040.Sh_llll.deriv.DAOD_PHYS.e8582_s4162_r15540_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.701040.Sh_llll.deriv.DAOD_PHYS.e8582_s4369_r16083_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.701045.Sh_lllv.deriv.DAOD_PHYS.e8582_s4162_r15540_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.701050.Sh_llvv_os.deriv.DAOD_PHYS.e8582_s4159_r15530_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.701055.Sh_2214_llvv_ss.deriv.DAOD_PHYS.e8543_s4159_r15224_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.701055.Sh_2214_llvv_ss.deriv.DAOD_PHYS.e8543_s4162_r14622_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.701060.Sh_lvvv.deriv.DAOD_PHYS.e8582_s4162_r15540_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.701085.Sh_2214_ZqqZll.deriv.DAOD_PHYS.e8543_s4162_r14622_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.701105.Sh_2214_WqqZll.deriv.DAOD_PHYS.e8543_s4162_r14622_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.701110.Sh_2214_WqqZvv.deriv.DAOD_PHYS.e8543_s4162_r14622_p7017_gta235.v00/[0m 
+[39muser.ilongari.mc23_13p6TeV.701120.Sh_2214_WlvZbb.deriv.DAOD_PHYS.e8543_s4159_r15224_p7017_gta235.v00/[0m 
+-------------------------------------------
+Number of tasks:
+-------------------------------------------
+[32m done     [0m 33
+[33m finished [0m 2
