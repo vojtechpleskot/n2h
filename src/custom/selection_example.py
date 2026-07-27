@@ -202,7 +202,7 @@ def electron_trigger(ttree, akarr, entry_start, entry_stop, sample, logger):
         16:     ['ele_0_ele_trigmatch_HLT_e26_lhtight_nod0_ivarloose', 'ele_0_ele_trigmatch_HLT_e60_lhmedium_nod0', 'ele_0_ele_trigmatch_HLT_e140_lhloose_nod0'],
         17:     ['ele_0_ele_trigmatch_HLT_e26_lhtight_nod0_ivarloose', 'ele_0_ele_trigmatch_HLT_e60_lhmedium_nod0', 'ele_0_ele_trigmatch_HLT_e140_lhloose_nod0'],
         18:     ['ele_0_ele_trigmatch_HLT_e26_lhtight_nod0_ivarloose', 'ele_0_ele_trigmatch_HLT_e60_lhmedium_nod0', 'ele_0_ele_trigmatch_HLT_e140_lhloose_nod0'],
-        22:     ['ele_0_ele_trigmatch_HLT_e26_lhtight_ivarloose_L1eEM26M', 'ele_0_ele_trigmatch_HLT_e60_lhmedium_L1eEM26M', 'ele_0_ele_trigmatch_HLT_e140_lhloose_L1eEM26M'],
+        22:     ['ele_0_ele_trigmatch_HLT_e26_lhtight_ivarloose_L1EM22VHI', 'ele_0_ele_trigmatch_HLT_e60_lhmedium_L1EM22VHI', 'ele_0_ele_trigmatch_HLT_e140_lhloose_L1EM22VHI'],
         23:     ['ele_0_ele_trigmatch_HLT_e26_lhtight_ivarloose_L1eEM26M', 'ele_0_ele_trigmatch_HLT_e60_lhmedium_L1eEM26M', 'ele_0_ele_trigmatch_HLT_e140_lhloose_L1eEM26M'],
         24:     ['ele_0_ele_trigmatch_HLT_e26_lhtight_ivarloose_L1eEM26M', 'ele_0_ele_trigmatch_HLT_e60_lhmedium_L1eEM26M', 'ele_0_ele_trigmatch_HLT_e140_lhloose_L1eEM26M'],
     }

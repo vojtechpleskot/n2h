@@ -184,6 +184,13 @@ def main(cfg) -> None:
     # Submit the jobs.
     if jobs:
         logger.info(f"Prepared {len(jobs)} jobs for submission. Submitting them now...")
+        for job in jobs:
+            logger.debug(f"Submitting job {job['job_name']}...")
+            logger.debug(f"Job directory: {job['job_dir']}")
+            logger.debug(f"Output directory: {job['target_dir']}")
+            logger.debug(f"Sample: {job['sample']}")
+            logger.debug(f"Input file: {job['file']}")
+            logger.debug(f"Part: {job['part']} of {job['n_parts']}")
         # The submission function must have the same name as the scheduler specified in the configuration.
         f = getattr(n2huff.submit, cfg.submit.scheduler)
         f(cfg = getattr(cfg.submit, cfg.submit.scheduler), jobs = jobs)

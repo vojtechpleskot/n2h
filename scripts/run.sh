@@ -57,8 +57,8 @@
 # python n2h.py general.region=zmm analysis.selection_function=zmm analysis.weight_function=zmm datasets.module=custom.trig.2024.datasets_zmm_run3 histo.trigger=tau_trigmatch_HLT_mu24_ivarmedium_tau25_mediumRNN_tracktwoMVA_probe_L1cTAU20M_03dRAB_L1MU14FCH general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/zmm_2024_qg0
 # # ttbar
 # python n2h.py general.region=ttbar analysis.selection_function=ttbar analysis.weight_function=ttbar datasets.module=custom.trig.2024.datasets_ttbar_run3 histo.trigger=tau_trigmatch_HLT_e26_lhtight_ivarloose_tau25_mediumRNN_tracktwoMVA_probe_L1cTAU20M_03dRAB_L1eEM26M general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/ttbar_2024_qg0
-# mjh
-python n2h.py general.region=mjh analysis.selection_function=mjh analysis.weight_function=mj datasets.module=custom.trig.2024.datasets_mj_run3 histo.trigger=tau_trigmatch_HLT_tau20_mediumRNN_tracktwoMVA_probe_j420_pf_ftf_preselj225_03dRAB_L1jJ160 general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/mjh_2024_qg0
+# # mjh
+# python n2h.py general.region=mjh analysis.selection_function=mjh analysis.weight_function=mj datasets.module=custom.trig.2024.datasets_mj_run3 histo.trigger=tau_trigmatch_HLT_tau20_mediumRNN_tracktwoMVA_probe_j420_pf_ftf_preselj225_03dRAB_L1jJ160 general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/mjh_2024_qg0
 # # mjl
 # python n2h.py general.region=mjl analysis.selection_function=mjl analysis.weight_function=mj datasets.module=custom.trig.2024.datasets_mj_run3 histo.trigger=tau_trigmatch_HLT_tau20_mediumRNN_tracktwoMVA_probe_j420_pf_ftf_preselj225_03dRAB_L1jJ160 general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/mjl_2024_qg0
 # # wmunu
