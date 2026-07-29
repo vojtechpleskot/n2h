@@ -1,5 +1,5 @@
 import awkward as ak
-from n2huff.utils import read, data_periods
+from n2huff.utils import read, data_periods, read_run_number
 
 def wmunu(ttree, akarr, entry_start, entry_stop, sample, logger):
 
@@ -182,11 +182,10 @@ def muon_scale_factors(ttree, akarr, entry_start, entry_stop, sample, logger,
 
         logger.info("Applying period-dependent trigger scale factors")
         w_trig = ak.Array([1.0] * len(akarr))
-        logger.info("Reading run_number")
-        read(ttree, akarr, "run_number", entry_start, entry_stop)
+        rn_name = read_run_number(ttree, akarr, entry_start, entry_stop, sample, logger)
 
         for per in data_periods:
-            m_run = (akarr["run_number"] >= data_periods[per][0]) & (akarr["run_number"] <= data_periods[per][1])
+            m_run = (akarr[rn_name] >= data_periods[per][0]) & (akarr[rn_name] <= data_periods[per][1])
 
             if per == 15:
                 var_name = "muon_0_NOMINAL_MuEffSF_HLT_mu20_iloose_L1MU15_OR_HLT_mu40_QualMedium"
@@ -252,11 +251,10 @@ def electron_scale_factors(ttree, akarr, entry_start, entry_stop, sample, logger
 
         logger.info("Applying period-dependent trigger scale factors")
         w_trig = ak.Array([1.0] * len(akarr))
-        logger.info("Reading run_number")
-        read(ttree, akarr, "run_number", entry_start, entry_stop)
+        rn_name = read_run_number(ttree, akarr, entry_start, entry_stop, sample, logger)
 
         for per in data_periods:
-            m_run = (akarr["run_number"] >= data_periods[per][0]) & (akarr["run_number"] <= data_periods[per][1])
+            m_run = (akarr[rn_name] >= data_periods[per][0]) & (akarr[rn_name] <= data_periods[per][1])
 
             if per in [15, 16, 17, 18]:
                 var_name = "ele_0_NOMINAL_EleEffSF_SINGLE_E_2015_e24_lhmedium_L1EM20VH_OR_e60_lhmedium_OR_e120_lhloose_2016_2018_e26_lhtight_nod0_ivarloose_OR_e60_lhmedium_nod0_OR_e140_lhloose_nod0_TightLLH_d0z0_v13_isolTight"

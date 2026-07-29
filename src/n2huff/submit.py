@@ -91,7 +91,7 @@ def slurm(cfg: n2huff.configuration.SchedulerConfig, jobs: List[Dict[str, Any]])
         bash_script_name = f"{run_dir}/job.sh"
         with open(bash_script_name, "w") as f:
             f.write("#!/bin/bash\n")
-            f.write(f"#SBATCH --array=1-{len(jobs)}\n")
+            f.write(f"#SBATCH --array=1-{len(jobs)}%{cfg.n_running_jobs}\n")
             f.write(f"#SBATCH --partition={cfg.partition}\n")
             f.write(f"#SBATCH --job-name=n2h\n")
             f.write(f"#SBATCH --output={run_dir}/job_%a/slurm.out\n")

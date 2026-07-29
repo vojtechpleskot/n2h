@@ -215,6 +215,7 @@ class SlurmSchedulerConfig(SchedulerConfig):
     cpus_per_task : int        = field(default = 1)
     mem           : str        = field(default = "2G")
     time          : str        = field(default = "01:00:00") # 1 hour
+    n_running_jobs: int        = field(default = 10) # maximum number of running jobs at the same time
 
 
 @dataclass

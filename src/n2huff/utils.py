@@ -49,6 +49,22 @@ def read(ttree, akarr, var, entry_start, entry_stop):
 
     return
 
+def read_run_number(ttree, akarr, entry_start, entry_stop, sample, logger):
+    """
+    Read the run number from the ttree and store it in the akarr dictionary.
+
+    The name of the run number variable depends on whether the sample is "Data" or not,
+    as we need to use the random run number in MC samples.
+
+    Returns
+    -------
+    The name of the run number variable that was read.
+    """
+    logger.info("Reading run number")
+    rn_name = "run_number" if sample == "Data" else "NOMINAL_pileup_random_run_number"
+    read(ttree, akarr, rn_name, entry_start, entry_stop)
+    return rn_name
+
 def str2size(size_str: str):
     """Convert a size string with suffixes (e.g., '10MB', '5GB') to an integer number of bytes."""
     size_str = size_str.strip().upper()

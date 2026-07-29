@@ -21,14 +21,20 @@ def fill_histograms(ttree, akarr, mask, weight, entry_start, entry_stop, sample,
     n2huff.utils.read(ttree, akarr, "tau_seed_width", entry_start, entry_stop)
     n2huff.utils.read(ttree, akarr, "tau_jet_width", entry_start, entry_stop)
     n2huff.utils.read(ttree, akarr, "tau_seed_flavorlabel_part", entry_start, entry_stop)
-    if trigger != "":
-        n2huff.utils.read(ttree, akarr, trigger, entry_start, entry_stop)
 
-    # # run 2 tau trig matching variables
-    # HLT_tau25_medium1_tracktwo_L1TAU12_resurrected
-    # HLT_tau25_medium1_tracktwo_resurrected
-    # HLT_tau35_medium1_tracktwo_L1TAU20_resurrected
-    # HLT_tau35_medium1_tracktwo_resurrected
+    # The commented dictionaries below are for reference.
+    # However, the trigger name is specified in the command line, setting the option histo.trigger,
+    # so these dictionaries are not used in the code.
+
+    # run2_triggers = {
+    #     # 2015 : "HLT_tau25_medium1_tracktwo_L1TAU12_resurrected",
+    #     2015 : "HLT_tau25_medium1_tracktwo_resurrected",
+    #     # 2016 : "HLT_tau25_medium1_tracktwo_L1TAU12_resurrected",
+    #     2016 : "HLT_tau25_medium1_tracktwo_resurrected",
+    #     # 2017 : "HLT_tau25_medium1_tracktwo_L1TAU12_resurrected",
+    #     2017 : "HLT_tau25_medium1_tracktwo_resurrected",
+    #     2018 : "HLT_tau25_medium1_tracktwoEF_resurrected",
+    # }
 
     # muon_triggers = {
     #     2022 : "tau_trigmatch_HLT_mu24_ivarmedium_tau25_mediumRNN_tracktwoMVA_probe_03dRAB_L1MU14FCH",
@@ -79,10 +85,13 @@ def fill_histograms(ttree, akarr, mask, weight, entry_start, entry_stop, sample,
     }
 
     # Prepare masks for pt bins
-    pt_bins = [[20, 25], [25, 30], [30, 35], [35, 40], [40, 45], [45, 50], [50, 60], [60, 70], [70, 90], [90, 150], [150, 300]] # 29.4.2026
-    if sample == "FakeTau":
-        pt_bins = [[20, 35], [35, 50], [50, 90], [90, 150], [150, 300]] # 29.4.2026
 
+    # # Old pt binning; still used for the htt analysis
+    # pt_bins = [[20, 25], [25, 30], [30, 35], [35, 40], [40, 45], [45, 50], [50, 60], [60, 70], [70, 90], [90, 150], [150, 300]] # 29.4.2026
+    # if sample == "FakeTau":
+    #     pt_bins = [[20, 35], [35, 50], [50, 90], [90, 150], [150, 300]] # 29.4.2026
+
+    # Main pt binning for ufftools
     pt_bins = [[20, 25], [25, 30], [30, 35], [35, 40], [40, 45], [45, 50], [50, 55], [55, 60], [60, 65], [65, 70], [70, 75], [75, 80], [80, 85], [85, 90], [90, 95], [95, 100], [100, 110], [110, 120], [120, 130], [130, 140], [140, 150], [150, 160], [160, 170], [170, 180], [180, 190], [190, 200], [200, 250], [250, 300]]
     if sample == "FakeTau":
         pt_bins = [[20, 25], [25, 30], [30, 35], [35, 40], [40, 45], [45, 50], [50, 60], [60, 70], [70, 90], [90, 120], [120, 150], [150, 200], [200, 300]]
@@ -99,7 +108,41 @@ def fill_histograms(ttree, akarr, mask, weight, entry_start, entry_stop, sample,
     # Prepare the trigger matching mask
     if trigger == "":
         trig_masks = {"noTrig" : ak.Array([True] * len(akarr))}
+
+    elif trigger == "etau202223": # hack needed for the 2022+2023 samples combination
+
+        mask = ak.Array([False] * len(akarr))
+
+        triggers = {
+            15 : "dummy_name", # not used, but needed to avoid a KeyError
+            16 : "dummy_name", # not used, but needed to avoid a KeyError
+            17 : "dummy_name", # not used, but needed to avoid a KeyError
+            18 : "dummy_name", # not used, but needed to avoid a KeyError
+            22 : "tau_trigmatch_HLT_e26_lhtight_ivarloose_tau25_mediumRNN_tracktwoMVA_probe_03dRAB_L1EM22VHI",
+            23 : "tau_trigmatch_HLT_e26_lhtight_ivarloose_tau25_mediumRNN_tracktwoMVA_probe_L1TAU12IM_03dRAB_L1eEM26M",
+            24 : "tau_trigmatch_HLT_e26_lhtight_ivarloose_tau25_mediumRNN_tracktwoMVA_probe_L1cTAU20M_03dRAB_L1eEM26M",
+        }
+
+        # Read run number
+        rn_name = n2huff.utils.read_run_number(ttree, akarr, entry_start, entry_stop, sample, logger)
+
+        # Apply the period-dependent trigger selections
+        for per in n2huff.utils.data_periods:
+            m_run  = (akarr[rn_name] >= n2huff.utils.data_periods[per][0]) & (akarr[rn_name] <= n2huff.utils.data_periods[per][1])
+            m_trig = ak.Array([False] * len(akarr))
+            trig = triggers[per]
+            if trig in ttree.keys():
+                logger.debug(f"In fill_histograms(), reading trigger matching information: {trig}")
+                n2huff.utils.read(ttree, akarr, trig, entry_start, entry_stop)
+                m_trig = m_trig | (akarr[trig] == 1)
+            # Combine the masks
+            m_period = m_run & m_trig
+            # The final mask is the OR of all periods
+            mask = mask | m_period
+        trig_masks = {"Trig" : mask}
+
     else:
+        n2huff.utils.read(ttree, akarr, trigger, entry_start, entry_stop)
         trig_masks = {"Trig" : akarr[trigger] == 1}
 
     # Prepare masks for parton flavours, if it is the 'FakeTau' sample

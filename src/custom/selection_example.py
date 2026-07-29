@@ -1,5 +1,5 @@
 import awkward as ak
-from n2huff.utils import read_vector, read, data_periods
+from n2huff.utils import read_vector, read, data_periods, read_run_number
 
 def basic_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
                     n_e = None, n_mu = None, n_ph = None, n_tau = None, n_b = None,
@@ -131,9 +131,7 @@ def muon_trigger(ttree, akarr, entry_start, entry_stop, sample, logger):
     read_vector(ttree, akarr, "muon_0_p4", entry_start, entry_stop)
 
     # Read run number
-    logger.info("Reading run number")
-    rn_name = "run_number" if sample == "Data" else "NOMINAL_pileup_random_run_number"
-    read(ttree, akarr, rn_name, entry_start, entry_stop)
+    rn_name = read_run_number(ttree, akarr, entry_start, entry_stop, sample, logger)
 
     # Apply the period-dependent trigger selections
     for per in data_periods:
@@ -212,9 +210,7 @@ def electron_trigger(ttree, akarr, entry_start, entry_stop, sample, logger):
     read_vector(ttree, akarr, "ele_0_p4", entry_start, entry_stop)
 
     # Read run number
-    logger.info("Reading run number")
-    rn_name = "run_number" if sample == "Data" else "NOMINAL_pileup_random_run_number"
-    read(ttree, akarr, rn_name, entry_start, entry_stop)
+    rn_name = read_run_number(ttree, akarr, entry_start, entry_stop, sample, logger)
 
     # Apply the period-dependent trigger selections
     for per in data_periods:
@@ -298,9 +294,7 @@ def jet_trigger(ttree, akarr, entry_start, entry_stop, sample, logger):
     j0 = ak.pad_none(akarr["jets_p4"], target = 1, axis = 1)[:,0]
 
     # Read run number
-    logger.info("Reading run number")
-    rn_name = "run_number" if sample == "Data" else "NOMINAL_pileup_random_run_number"
-    read(ttree, akarr, rn_name, entry_start, entry_stop)
+    rn_name = read_run_number(ttree, akarr, entry_start, entry_stop, sample, logger)
 
     # Apply the period-dependent trigger selections
     for per in data_periods:
@@ -505,6 +499,12 @@ def zmml(ttree, akarr, entry_start, entry_stop, sample, logger):
     logger.info("Finished the zmml selection function")
     return mask
 
+def zmmall(ttree, akarr, entry_start, entry_stop, sample, logger):
+    logger.info("In the zmmall selection function")
+    mask = zmm_selection(ttree, akarr, entry_start, entry_stop, sample, logger)
+    logger.info("Finished the zmmall selection function")
+    return mask
+
 def ttbar(ttree, akarr, entry_start, entry_stop, sample, logger):
 
     logger.info("In the ttbar selection function")
@@ -551,6 +551,12 @@ def wmunul(ttree, akarr, entry_start, entry_stop, sample, logger):
     mask = wmunu_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
                            jvt = 'l')
     logger.info("Finished the wmunul selection function")
+    return mask
+
+def wmunuall(ttree, akarr, entry_start, entry_stop, sample, logger):
+    logger.info("In the wmunuall selection function")
+    mask = wmunu_selection(ttree, akarr, entry_start, entry_stop, sample, logger)
+    logger.info("Finished the wmunuall selection function")
     return mask
 
 def wmunu3j(ttree, akarr, entry_start, entry_stop, sample, logger):
