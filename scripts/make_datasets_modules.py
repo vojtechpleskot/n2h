@@ -55,13 +55,13 @@
 # cd $d
 # source venv/bin/activate
 # cd datasets
-# opts="-ilj --run3 -i gamma_il.txt gamma.txt mj.txt ttbar_20260206.txt wmunu_il.txt wmunu.txt zmm_20260206.txt data_nikolai.txt mj_gta305.txt -r3rt ${d}/scripts/dsids/realtau_run3.txt --remove_duplicates"
+# opts="-ilj --run3 -i gamma_il.txt gamma.txt mj.txt ttbar_20260206.txt wmunu_il.txt wmunu.txt zmm_20260206.txt data_nikolai.txt mj_gta307.txt -r3rt ${d}/scripts/dsids/realtau_run3.txt --remove_duplicates"
 # python ${d}/scripts/make_datasets_modules.py $opts -o 2022 -r3r r14622 r15540 -r3d data22_13p6TeV -t
 # python ${d}/scripts/make_datasets_modules.py $opts -o 2023 -r3r r14799 r15224 r15530 -r3d data23_13p6TeV -t
 # python ${d}/scripts/make_datasets_modules.py $opts -o 2024 -r3r r16083 -r3d data24_13p6TeV -t
 # python ${d}/scripts/make_datasets_modules.py $opts -o 202223 -r3r r14622 r15540 r14799 r15224 r15530 -r3d data22_13p6TeV data23_13p6TeV -t
 # 
-# opts="-ilj --run2 -i gamma_il.txt gamma.txt mj.txt ttbar_20260206.txt wmunu_il.txt wmunu.txt zmm_20260206.txt data_nikolai.txt mj_gta305.txt -r2rt ${d}/scripts/dsids/realtau_run2.txt --remove_duplicates"
+# opts="-ilj --run2 -i gamma_il.txt gamma.txt mj.txt ttbar_20260206.txt wmunu_il.txt wmunu.txt zmm_20260206.txt data_nikolai.txt mj_gta307.txt -r2rt ${d}/scripts/dsids/realtau_run2.txt --remove_duplicates"
 # python ${d}/scripts/make_datasets_modules.py $opts -o 2018 -r2r r13145 r14861 -r2d data18_13TeV -t
 # python ${d}/scripts/make_datasets_modules.py $opts -o 20151617 -r2r r13167 r14859 r13144 r14860 -r2d data15_13TeV data16_13TeV data17_13TeV -t
 
@@ -420,13 +420,13 @@ def filter_datasets_mc(filter: str, dsids: List[str], run2: bool = False, run3: 
                 filtered_datasets.append(ds)
 
     # The multijet 2024 MC ntuples were reprocessed with the correct trigger-matching info.
-    # They have a new gta tag: 305.
-    # The following code replaces filtered datasets with the gta305 ones.
+    # They have a new gta tag: 307.
+    # The following code replaces filtered datasets with the gta307 ones.
     if args.trig and run3 and filter == "gta238":
-        filter_2024 = "gta305"
+        filter_2024 = "gta307"
         # Remove all gta238 datasets with the 2024 rtag, which is r16083.
         filtered_datasets = [ds for ds in filtered_datasets if not (filter in ds and 'r16083' in ds)]
-        # Add the gta305 datasets with the 2024 rtag.
+        # Add the gta307 datasets with the 2024 rtag.
         for ds in datasets:
             if (filter_2024 in ds) and any(f'.{dsid}.' in ds for dsid in dsids) and 'r16083' in ds:
                 filtered_datasets.append(ds)

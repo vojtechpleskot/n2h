@@ -1,3 +1,4 @@
+user.rgleason.mc23_13p6TeV.522024.aMCPy8EG_NNPDF30NLO_A14N23LO_ttee_run3.deriv.DAOD_PHYS.e8558_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.522028.aMCPy8EG_NNPDF30NLO_A14N23LO_ttmumu_run3.deriv.DAOD_PHYS.e8558_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.522032.aMCPy8EG_NNPDF30NLO_A14N23LO_tttautau_run3.deriv.DAOD_PHYS.e8558_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.522036.aMCPy8EG_NNPDF30NLO_A14N23LO_ttZqq_run3.deriv.DAOD_PHYS.e8558_s4369_r16083_p7017_gta307.v00_FT/
@@ -23,6 +24,7 @@ user.rgleason.mc23_13p6TeV.601354.PhPy8EG_tW_dyn_DR_dil_top.deriv.DAOD_PHYS.e855
 user.rgleason.mc23_13p6TeV.601355.PhPy8EG_tW_dyn_DR_incl_top.deriv.DAOD_PHYS.e8551_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.601700.PhPy8EG_dijet_JZ1.deriv.DAOD_PHYS.e8551_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.601701.PhPy8EG_dijet_JZ2.deriv.DAOD_PHYS.e8551_s4369_r16083_p7017_gta307.v00_FT/
+user.rgleason.mc23_13p6TeV.601702.PhPy8EG_dijet_JZ3.deriv.DAOD_PHYS.e8551_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.601704.PhPy8EG_dijet_JZ5.deriv.DAOD_PHYS.e8551_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.601705.PhPy8EG_dijet_JZ6.deriv.DAOD_PHYS.e8551_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.601706.PhPy8EG_dijet_JZ7.deriv.DAOD_PHYS.e8551_s4369_r16083_p7017_gta307.v00_FT/
@@ -31,14 +33,17 @@ user.rgleason.mc23_13p6TeV.700770.Sh_2214_eegamma.deriv.DAOD_PHYS.e8514_s4369_r1
 user.rgleason.mc23_13p6TeV.700771.Sh_2214_mumugamma.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.700772.Sh_2214_tautaugamma.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.700773.Sh_2214_enugamma.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta307.v00_FT/
+user.rgleason.mc23_13p6TeV.700774.Sh_2214_munugamma.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.700775.Sh_2214_taunugamma.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.700776.Sh_2214_nunugamma.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.700777.Sh_2214_Wenu_maxHTpTV2_BFilter.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.700778.Sh_2214_Wenu_maxHTpTV2_CFilterBVeto.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.700779.Sh_2214_Wenu_maxHTpTV2_CVetoBVeto.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.700780.Sh_2214_Wmunu_maxHTpTV2_BFilter.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta307.v00_FT/
+user.rgleason.mc23_13p6TeV.700781.Sh_2214_Wmunu_maxHTpTV2_CFilterBVeto.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.700782.Sh_2214_Wmunu_maxHTpTV2_CVetoBVeto.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.700783.Sh_2214_Wtaunu_maxHTpTV2_BFilter.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta307.v00_FT/
+user.rgleason.mc23_13p6TeV.700784.Sh_2214_Wtaunu_maxHTpTV2_CFilterBVeto.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.700785.Sh_2214_Wtaunu_maxHTpTV2_CVetoBVeto.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.700786.Sh_2214_Zee_maxHTpTV2_BFilter.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.700787.Sh_2214_Zee_maxHTpTV2_CFilterBVeto.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta307.v00_FT/
@@ -50,6 +55,7 @@ user.rgleason.mc23_13p6TeV.700792.Sh_2214_Ztautau_maxHTpTV2_BFilter.deriv.DAOD_P
 user.rgleason.mc23_13p6TeV.700793.Sh_2214_Ztautau_maxHTpTV2_CFilterBVeto.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.700794.Sh_2214_Ztautau_maxHTpTV2_CVetoBVeto.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.700795.Sh_2214_Znunu_pTV2_BFilter.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta307.v00_FT/
+user.rgleason.mc23_13p6TeV.700796.Sh_2214_Znunu_pTV2_CFilterBVeto.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.700797.Sh_2214_Znunu_pTV2_CVetoBVeto.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.700972.Sh_2214_Zmm2jets_Min_N_TChannel.deriv.DAOD_PHYS.e8549_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.700981.Sh_22_Zee2jets_Min_N_TChannel.deriv.DAOD_PHYS.e8549_s4369_r16083_p7017_gta307.v00_FT/
@@ -78,6 +84,7 @@ user.rgleason.mc23_13p6TeV.701110.Sh_2214_WqqZvv.deriv.DAOD_PHYS.e8543_s4369_r16
 user.rgleason.mc23_13p6TeV.701115.Sh_2214_WlvZqq.deriv.DAOD_PHYS.e8543_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.701120.Sh_2214_WlvZbb.deriv.DAOD_PHYS.e8543_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.701125.Sh_2214_WlvWqq.deriv.DAOD_PHYS.e8543_s4369_r16083_p7017_gta307.v00_FT/
+user.rgleason.mc23_13p6TeV.701235.Sh_22_WWW_3l3v_EW6.deriv.DAOD_PHYS.e8585_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.701236.Sh_22_WWZ_4l2v_EW6.deriv.DAOD_PHYS.e8585_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.701237.Sh_22_WWZ_2l4v_EW6.deriv.DAOD_PHYS.e8585_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.701238.Sh_22_WZZ_5l1v_EW6.deriv.DAOD_PHYS.e8585_s4369_r16083_p7017_gta307.v00_FT/
@@ -87,6 +94,7 @@ user.rgleason.mc23_13p6TeV.701241.Sh_22_ZZZ_4l2v_EW6.deriv.DAOD_PHYS.e8585_s4369
 user.rgleason.mc23_13p6TeV.701242.Sh_22_ZZZ_2l4v_EW6.deriv.DAOD_PHYS.e8585_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.701243.Sh_22_WpWpWm_lvlvjj_ss_EW6.deriv.DAOD_PHYS.e8585_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.701244.Sh_22_WpWmWm_lvlvjj_ss_EW6.deriv.DAOD_PHYS.e8585_s4369_r16083_p7017_gta307.v00_FT/
+user.rgleason.mc23_13p6TeV.701245.Sh_22_WpWpWm_lvlvjj_os_EW6.deriv.DAOD_PHYS.e8585_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.701246.Sh_22_WpWmWm_lvlvjj_os_EW6.deriv.DAOD_PHYS.e8585_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.801165.Py8EG_A14NNPDF23LO_jj_JZ0.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta307.v00_FT/
 user.rgleason.mc23_13p6TeV.801166.Py8EG_A14NNPDF23LO_jj_JZ1.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta307.v00_FT/

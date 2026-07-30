@@ -37,7 +37,9 @@ samples = {
 
     "Data"    : [   'user.nifomin.ffjetgamma_p7019v2.data24_13p6TeV.periodAllYear.physics_Main.PHYS.grp24_v01_p7019.ffjetgamma_p7019v2_FT'],
 
-    "RealTau" : [   'user.ilongari.mc23_13p6TeV.700783.Sh_2214_Wtaunu_maxHTpTV2_BFilter.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta235.v00_FT',
+    "RealTau" : [   'user.ilongari.mc23_13p6TeV.700774.Sh_2214_munugamma.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta235.v00_FT',
+    'user.ilongari.mc23_13p6TeV.700776.Sh_2214_nunugamma.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta235.v00_FT',
+    'user.ilongari.mc23_13p6TeV.700783.Sh_2214_Wtaunu_maxHTpTV2_BFilter.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta235.v00_FT',
     'user.ilongari.mc23_13p6TeV.700788.Sh_2214_Zee_maxHTpTV2_CVetoBVeto.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta235.v00_FT',
     'user.ilongari.mc23_13p6TeV.700795.Sh_2214_Znunu_pTV2_BFilter.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta235.v00_FT',
     'user.ilongari.mc23_13p6TeV.701040.Sh_llll.deriv.DAOD_PHYS.e8582_s4369_r16083_p7017_gta235.v00_FT',
@@ -55,6 +57,11 @@ samples = {
     'user.rgleason.mc23_13p6TeV.601351.PhPy8EG_tqb_lep_top.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta235.v00_FT',
     'user.rgleason.mc23_13p6TeV.601352.PhPy8EG_tW_dyn_DR_incl_antitop.deriv.DAOD_PHYS.e8551_s4369_r16083_p7017_gta235.v00_FT',
     'user.rgleason.mc23_13p6TeV.601355.PhPy8EG_tW_dyn_DR_incl_top.deriv.DAOD_PHYS.e8551_s4369_r16083_p7017_gta235.v00_FT',
+    'user.rgleason.mc23_13p6TeV.700770.Sh_2214_eegamma.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta235.v00_FT',
+    'user.rgleason.mc23_13p6TeV.700771.Sh_2214_mumugamma.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta235.v00_FT',
+    'user.rgleason.mc23_13p6TeV.700772.Sh_2214_tautaugamma.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta235.v00_FT',
+    'user.rgleason.mc23_13p6TeV.700773.Sh_2214_enugamma.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta235.v00_FT',
+    'user.rgleason.mc23_13p6TeV.700775.Sh_2214_taunugamma.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta235.v00_FT',
     'user.rgleason.mc23_13p6TeV.700777.Sh_2214_Wenu_maxHTpTV2_BFilter.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta235.v00_FT',
     'user.rgleason.mc23_13p6TeV.700778.Sh_2214_Wenu_maxHTpTV2_CFilterBVeto.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta235.v00_FT',
     'user.rgleason.mc23_13p6TeV.700779.Sh_2214_Wenu_maxHTpTV2_CVetoBVeto.deriv.DAOD_PHYS.e8514_s4369_r16083_p7017_gta235.v00_FT',
