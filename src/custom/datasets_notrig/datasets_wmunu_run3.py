@@ -35,7 +35,7 @@ lumi = {   'r13144': 44630.6,
 
 samples = {
 
-    "Data"    : [   'user.ilongari.data24_13p6TeV.periodAllYear.physics_Main.PhysCont.DAOD_PHYS.grp24_v01_p7019_gta236.v00_FT',
+    "Data"    : [   'user.rgleason.data24_13p6TeV.periodAllYear.physics_Main.PhysCont.DAOD_PHYS.grp24_v01_p7019_gta236.v00_FT',
     'user.rgleason.data22_13p6TeV.periodAllYear.physics_Main.PhysCont.DAOD_PHYS.grp22_v01_p7019_gta236.v00_FT',
     'user.rgleason.data23_13p6TeV.periodAllYear.physics_Main.PhysCont.DAOD_PHYS.grp23_v01_p7019_gta236.v00_FT'],
 
