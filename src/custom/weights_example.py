@@ -97,6 +97,24 @@ def mj(ttree, akarr, entry_start, entry_stop, sample, logger):
     logger.info("Finished mj weight function")
     return weight
 
+def gamma(ttree, akarr, entry_start, entry_stop, sample, logger):
+
+    logger.info("In the gamma weight function")
+
+    # Start with all event weights set to 1.0
+    weight = ak.Array([1.0] * len(akarr))
+
+    # Return weight of 1.0 for data
+    if sample == 'Data':
+        logger.info("Data detected, returning weight of 1.0")
+        return weight
+    
+    # Apply the weights.
+    weight = weight * basic_weight      (ttree, akarr, entry_start, entry_stop, sample, logger)
+
+    logger.info("Finished gamma weight function")
+    return weight
+
 def xs_weight(ttree, akarr, entry_start, entry_stop, sample, logger):
 
     logger.info("In the xs_weight function")

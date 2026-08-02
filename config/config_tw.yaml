@@ -1,0 +1,11 @@
+defaults:
+  - base_config
+  - config
+  - _self_
+
+disc_var:
+  name     : "tau_jet_width"
+  label    : "width"
+  low_edge : -0.01
+  high_edge: 0.40
+  nbins    : 41

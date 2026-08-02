@@ -48,6 +48,7 @@ class GeneralConfig:
     erase_existing         : bool          = field(default = False)
     copy_output_on_exit    : bool          = field(default = False)
     max_size               : str           = field(default = "1G")
+    do_pileup_syst         : bool          = field(default = False)
 
 @dataclass
 class AnalysisConfig:
@@ -101,7 +102,7 @@ class DiscVarConfig:
     """
 
     name     : str   = field(default = "tau_seed_qg_score")
-    label    : str   = field(default = "q/g tagger score")
+    label    : str   = field(default = "q/g score")
     low_edge : float = field(default = 0.0)
     high_edge: float = field(default = 1.0)
     nbins    : int   = field(default = 100)
@@ -124,11 +125,20 @@ class HistoConfig:
             The function name must be specified in the `fill_function` attribute.
     fill_function: str
         The name of the function in the module that creates and fills the histograms.
+    trigger: str
+        The tag&probe trigger to be used when making histograms for the trigger-matched fakes.
+    binning_pt: str
+        String representing the pt binning.
+        - `fine`: described in README.md in https://gitlab.cern.ch/atlas-perf-tau/faketau/ufftools/-/tree/408071b067931d0ea0331cce86d13117174ad175
+        - `coarse`: described in README.md in https://gitlab.cern.ch/atlas-perf-tau/faketau/ufftools/-/tree/408071b067931d0ea0331cce86d13117174ad175
+        - `test`: only one pt bin for quick testing of the code
     """
 
     module             : str       = field(default = "")
     fill_function      : str       = field(default = "")
     trigger            : str       = field(default = "")
+    binning_pt         : str       = field(default = "fine")
+    id_working_points  : List[str] = field(default_factory = lambda: ["Loose", "Medium", "Tight"])
 
 @dataclass
 class DatasetsConfig:

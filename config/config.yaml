@@ -12,6 +12,7 @@ general:
   erase_existing       : false
   copy_output_on_exit  : false
   max_size             : "0.5G"
+  do_pileup_syst       : false
 
 analysis:
   selection_module     : custom.selection_example
@@ -21,13 +22,15 @@ analysis:
   xs_weight_function   : xs_weight
 
 histo:
-  module        : "custom.histograms_example"
-  fill_function : "fill_histograms"
-  trigger       : ""
+  module            : "custom.histograms_example"
+  fill_function     : "fill_histograms"
+  trigger           : ""
+  binning_pt        : "fine"
+  id_working_points : ["Loose", "Medium", "Tight"]
 
 disc_var:
   name     : "tau_seed_qg_score"
-  label    : "q/g tagger score"
+  label    : "q/g score"
   low_edge : 0.0
   high_edge: 1.0
   nbins    : 100

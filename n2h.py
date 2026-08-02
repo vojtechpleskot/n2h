@@ -362,22 +362,23 @@ def main(cfg) -> None:
 
     
     # ---------------------------------------------------------------
-    # Create the nominal ufftools input file.
+    # Create the nominal ufftools input files.
     # ---------------------------------------------------------------
 
-    # Prepare the ufftools file name and create a directory to store it.
+    # Create a directory to store the ufftools input files.
     if cfg.general.copy_output_on_exit:
         dirname = f"{output_dir}/uff_inputs"
     else:
         dirname = f"{run_dir}/uff_inputs"
     os.makedirs(dirname, exist_ok = True)
-    ufftools_file = f"{dirname}/nominal_{cfg.general.region}.yaml"
 
     # Load the final histograms.
     with open(final_histograms_file, "rb") as f:
         final_histograms = pickle.load(f)
 
-    # Store the name, values, and variances.
+    # Write all the histograms to a single ufftools input file, first.
+    # This is for compatibility with the previous version of the code.
+    ufftools_file = f"{dirname}/nominal_{cfg.general.region}.yaml"
     logger.info(f"Creating ufftools input file: {ufftools_file}")
     with open(ufftools_file, 'w') as file:
         for sample, histograms in final_histograms.items():
@@ -389,9 +390,55 @@ def main(cfg) -> None:
                 file.write(f'  values: {h.values().tolist()}\n')
                 file.write(f'  variances: {h.variances().tolist()}\n')
 
+    # Second, create one ufftools input file for each ID working point specified in the configuration.
+    # Loop over the ID working points specified in the configuration and create a ufftools input file for each of them.
+    # Store the name, values, and variances for each histogram.
+    for wp in cfg.histo.id_working_points:
+        ufftools_file = f"{dirname}/nominal_{cfg.general.region}_{wp}.yaml"
+        logger.info(f"Creating ufftools input file: {ufftools_file}")
+        with open(ufftools_file, 'w') as file:
+            for sample, histograms in final_histograms.items():
+                if sample == "FakeTau":
+                    continue
+                for name in sorted(histograms.keys()):
+                    if wp in name:
+                        h = histograms[name]
+                        file.write(f'{cfg.general.region}_{name}:\n')
+                        file.write(f'  values: {h.values().tolist()}\n')
+                        file.write(f'  variances: {h.variances().tolist()}\n')
+
 
     # ---------------------------------------------------------------
-    # Create the systematics ufftools input files.
+    # Create the pileup systematics ufftools input files.
+    # ---------------------------------------------------------------
+
+    if cfg.general.do_pileup_syst:
+        # Take the Data histograms in final_histograms and copy them;
+        # create a new dictionary with the same structure, but with the sample name changed to "ffp" and the histogram names changed to have "ffp" instead of "Data"
+        # Then, subtract the RealTau histograms from the new "ffp" histograms, and save the result to a new ufftools input file.
+
+        trig = "Trig" if cfg.histo.trigger else "noTrig"
+
+        # Create a new dictionary with the same structure as final_histograms, but with the sample name changed to "ffp" and the histogram names changed to have "ffp" instead of "Data"
+        for wp in cfg.histo.id_working_points:
+
+            ufftools_file = f"{dirname}/syst_{cfg.general.region}_{wp}_{trig}_ffp.yaml"
+            logger.info(f"Creating ufftools input file: {ufftools_file}")
+            with open(ufftools_file, 'w') as file:
+
+                for name in sorted(final_histograms["Data"].keys()):
+                    if wp in name:
+                        data = final_histograms["Data"][name]
+                        real = final_histograms["RealTau"][name.replace("Data", "RealTau")]
+                        real[:] = list(zip(-real.values(), real.variances()))
+                        h = data + real
+                        new_name = name.replace("Data", "ffp")
+                        file.write(f'{cfg.general.region}_{new_name}:\n')
+                        file.write(f'  values: {h.values().tolist()}\n')
+                        file.write(f'  variances: {h.variances().tolist()}\n')
+
+    # ---------------------------------------------------------------
+    # Create the remaining systematics ufftools input files.
     # ---------------------------------------------------------------
 
     syst_sample = "FakeTau"

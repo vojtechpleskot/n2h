@@ -368,6 +368,81 @@ def mj_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
     logger.info("Finished mj_selection function")
     return mask
 
+def gamma_trigger(ttree, akarr, entry_start, entry_stop, sample, logger):
+
+    logger.info("In the gamma_trigger selection function")
+    mask = ak.Array([False] * len(akarr))
+
+    # Single gamma trigger specifications for each data period.
+    GeV = 1.
+    pt_min = { 
+        15:      125.0 * GeV, 
+        16:      145.0 * GeV,
+        17:      145.0 * GeV,
+        18:      145.0 * GeV,
+        22:      145.0 * GeV,
+        23:      145.0 * GeV,
+        24:      145.0 * GeV,
+    }
+
+    triggers = {
+        15 : ["HLT_g120_loose"],
+        16 : ["HLT_g140_loose"],
+        17 : ["HLT_g140_loose"],
+        18 : ["HLT_g140_loose"],
+        22 : ["HLT_g140_loose_L1EM22VHI"],
+        23 : ["HLT_g140_loose_L1eEM26M"],
+        24 : ["HLT_g140_loose_L1eEM26M"],
+    }
+
+    # Read the gamma 4-vector and convert it to a vector object
+    logger.info("Reading gamma 4-vector")
+    read_vector(ttree, akarr, "gamma_p4", entry_start, entry_stop)
+
+    # Read run number
+    rn_name = read_run_number(ttree, akarr, entry_start, entry_stop, sample, logger)
+
+    # Apply the period-dependent trigger selections
+    for per in data_periods:
+        m_pt   = akarr["gamma_p4"].pt > pt_min[per]
+        m_run  = (akarr[rn_name] >= data_periods[per][0]) & (akarr[rn_name] <= data_periods[per][1])
+        m_trig = ak.Array([False] * len(akarr))
+        for trig in triggers[per]:
+            if trig in ttree.keys():
+                logger.info(f"Reading trigger information: {trig}")
+                read(ttree, akarr, trig, entry_start, entry_stop)
+                m_trig = m_trig | (akarr[trig] == 1)
+        # Combine the masks
+        m_period = m_pt & m_run & m_trig
+        # The final mask is the OR of all periods
+        mask = mask | m_period
+
+    logger.info("Finished gamma_trigger selection function")
+    return mask
+
+def gamma_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
+          jvt = None):
+
+    logger.info("In the gamma_selection function")
+
+    # Start with a mask that selects all events.
+    mask = ak.Array([True] * len(akarr))
+
+    mask = mask & basic_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
+                                  n_e = 0, n_mu = 0, n_ph = 1, n_tau = 1,
+                                  eveto = 'l', jvt = jvt)
+
+    # Apply gamma trigger selection
+    mask = mask & gamma_trigger(ttree, akarr, entry_start, entry_stop, sample, logger)
+
+    # Delta R(gamma, tau) > 0.2
+    logger.info("Calculating Delta R between gamma and tau and applying selection")
+    read_vector(ttree, akarr, "gamma_p4", entry_start, entry_stop)
+    read_vector(ttree, akarr, "tau_p4", entry_start, entry_stop)
+    mask = mask & (akarr["tau_p4"].deltaR(akarr["gamma_p4"]) > 0.2)
+
+    logger.info("Finished the gamma_selection function")
+    return mask
 
 def wmunu_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
           jvt = None):
@@ -579,6 +654,26 @@ def wmunu3j(ttree, akarr, entry_start, entry_stop, sample, logger):
     mask = mask & (akarr["n_jets"] >= 3)
 
     logger.info("Finished the wmunu3j selection function")
+    return mask
+
+def gammal(ttree, akarr, entry_start, entry_stop, sample, logger):
+    logger.info("In the gammal selection function")
+    mask = gamma_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
+                           jvt = 'l')
+    logger.info("Finished the gammal selection function")
+    return mask
+
+def gammah(ttree, akarr, entry_start, entry_stop, sample, logger):
+    logger.info("In the gammah selection function")
+    mask = gamma_selection(ttree, akarr, entry_start, entry_stop, sample, logger,
+                           jvt = 'h')
+    logger.info("Finished the gammah selection function")
+    return mask
+
+def gammaall(ttree, akarr, entry_start, entry_stop, sample, logger):
+    logger.info("In the gammaall selection function")
+    mask = gamma_selection(ttree, akarr, entry_start, entry_stop, sample, logger)
+    logger.info("Finished the gammaall selection function")
     return mask
 
 def truth_matching(ttree, akarr, entry_start, entry_stop, sample, logger):
