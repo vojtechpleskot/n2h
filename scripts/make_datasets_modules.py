@@ -60,6 +60,7 @@
 # python ${d}/scripts/make_datasets_modules.py $opts -o 2023 -r3r r14799 r15224 r15530 -r3d data23_13p6TeV -t
 # python ${d}/scripts/make_datasets_modules.py $opts -o 2024 -r3r r16083 -r3d data24_13p6TeV -t
 # python ${d}/scripts/make_datasets_modules.py $opts -o 202223 -r3r r14622 r15540 r14799 r15224 r15530 -r3d data22_13p6TeV data23_13p6TeV -t
+# python ${d}/scripts/make_datasets_modules.py $opts -o 20222324 -r3r r14622 r15540 r14799 r15224 r15530 r16083 -r3d data22_13p6TeV data23_13p6TeV data24_13p6TeV -t
 # 
 # opts="-ilj --run2 -i gamma_il.txt gamma.txt mj.txt ttbar_20260206.txt wmunu_il.txt wmunu.txt zmm_20260206.txt data_nikolai.txt mj_gta307.txt -r2rt ${d}/scripts/dsids/realtau_run2.txt --remove_duplicates"
 # python ${d}/scripts/make_datasets_modules.py $opts -o 2018 -r2r r13145 r14861 -r2d data18_13TeV -t

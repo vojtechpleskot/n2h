@@ -3,6 +3,49 @@ import hist
 import n2huff.utils
 import awkward as ak
 
+triggers_run2 = {
+    15 : "HLT_tau25_medium1_tracktwo_resurrected",
+    16 : "HLT_tau25_medium1_tracktwo_resurrected",
+    17 : "HLT_tau25_medium1_tracktwo_resurrected",
+    18 : "HLT_tau25_medium1_tracktwoEF_resurrected",
+    22 : "dummy_name", # placeholder
+    23 : "dummy_name", # placeholder
+    24 : "dummy_name", # placeholder
+}
+
+def trigger_selection(ttree, akarr, entry_start, entry_stop, sample, logger, triggers):
+    """
+    Parameters
+    ----------
+    triggers: Dict[int, str]
+        Dictionary of triggers for each data period.
+    all others: like in selection_example.py and weights_example.py
+    """
+
+    logger.info("Starting the trigger_selection function")
+
+    mask = ak.Array([False] * len(akarr))
+
+    # Read run number
+    rn_name = n2huff.utils.read_run_number(ttree, akarr, entry_start, entry_stop, sample, logger)
+
+    # Apply the period-dependent trigger selections
+    for per in n2huff.utils.data_periods:
+        m_run  = (akarr[rn_name] >= n2huff.utils.data_periods[per][0]) & (akarr[rn_name] <= n2huff.utils.data_periods[per][1])
+        m_trig = ak.Array([False] * len(akarr))
+        trig = triggers[per]
+        if trig in ttree.keys():
+            logger.debug(f"In trigger_selection(), reading trigger matching information: {trig}")
+            n2huff.utils.read(ttree, akarr, trig, entry_start, entry_stop)
+            m_trig = m_trig | (akarr[trig] == 1)
+        # Combine the masks
+        m_period = m_run & m_trig
+        # The final mask is the OR of all periods
+        mask = mask | m_period
+
+    logger.info("Finished trigger_selection function, returning the combined mask")
+    return mask
+
 def fill_histograms(ttree, akarr, mask, weight, entry_start, entry_stop, sample, logger, histo_cfg, disc_var_cfg):
     """
     Parameters
@@ -27,44 +70,6 @@ def fill_histograms(ttree, akarr, mask, weight, entry_start, entry_stop, sample,
     n2huff.utils.read(ttree, akarr, "tau_nn_decay_mode", entry_start, entry_stop)
     n2huff.utils.read(ttree, akarr, "tau_seed_flavorlabel_part", entry_start, entry_stop)
     n2huff.utils.read(ttree, akarr, disc_var_cfg.name, entry_start, entry_stop)
-
-    # The commented dictionaries below are for reference.
-    # However, the trigger name is specified in the command line, setting the option histo_cfg.trigger,
-    # so these dictionaries are not used in the code.
-
-    # run2_triggers = {
-    #     # 2015 : "HLT_tau25_medium1_tracktwo_L1TAU12_resurrected",
-    #     2015 : "HLT_tau25_medium1_tracktwo_resurrected",
-    #     # 2016 : "HLT_tau25_medium1_tracktwo_L1TAU12_resurrected",
-    #     2016 : "HLT_tau25_medium1_tracktwo_resurrected",
-    #     # 2017 : "HLT_tau25_medium1_tracktwo_L1TAU12_resurrected",
-    #     2017 : "HLT_tau25_medium1_tracktwo_resurrected",
-    #     2018 : "HLT_tau25_medium1_tracktwoEF_resurrected",
-    # }
-
-    # muon_triggers = {
-    #     2022 : "tau_trigmatch_HLT_mu24_ivarmedium_tau25_mediumRNN_tracktwoMVA_probe_03dRAB_L1MU14FCH",
-    #     2023 : "tau_trigmatch_HLT_mu24_ivarmedium_tau25_mediumRNN_tracktwoMVA_probe_03dRAB_L1MU14FCH",
-    #     2024 : "tau_trigmatch_HLT_mu24_ivarmedium_tau25_mediumRNN_tracktwoMVA_probe_L1cTAU20M_03dRAB_L1MU14FCH",
-    # }
-
-    # electron_triggers = {
-    #     2022 : "tau_trigmatch_HLT_e26_lhtight_ivarloose_tau25_mediumRNN_tracktwoMVA_probe_03dRAB_L1EM22VHI",
-    #     2023 : "tau_trigmatch_HLT_e26_lhtight_ivarloose_tau25_mediumRNN_tracktwoMVA_probe_L1TAU12IM_03dRAB_L1eEM26M",
-    #     2024 : "tau_trigmatch_HLT_e26_lhtight_ivarloose_tau25_mediumRNN_tracktwoMVA_probe_L1cTAU20M_03dRAB_L1eEM26M",
-    # }
-
-    # gamma_triggers = {
-    #     2022 : "tau_trigmatch_HLT_g140_loose_tau20_mediumRNN_tracktwoMVA_probe_03dRAB_L1EM22VHI",
-    #     2023 : "tau_trigmatch_HLT_g140_loose_tau20_mediumRNN_tracktwoMVA_probe_03dRAB_L1eEM26M",
-    #     2024 : "tau_trigmatch_HLT_g140_loose_tau20_mediumRNN_tracktwoMVA_probe_L1eTAU12_03dRAB_L1eEM26M",
-    # }
-
-    # jet_triggers = {
-    #     2022 : "tau_trigmatch_HLT_tau20_mediumRNN_tracktwoMVA_probe_j420_pf_ftf_preselj225_03dRAB_L1J100",
-    #     2023 : "tau_trigmatch_HLT_tau20_mediumRNN_tracktwoMVA_probe_j420_pf_ftf_preselj225_03dRAB_L1J100",
-    #     2024 : "tau_trigmatch_HLT_tau20_mediumRNN_tracktwoMVA_probe_j420_pf_ftf_preselj225_03dRAB_L1jJ160",
-    # }
 
     logger.info("Preparing masks for histogram categories")
 
@@ -123,69 +128,45 @@ def fill_histograms(ttree, akarr, mask, weight, entry_start, entry_stop, sample,
     if histo_cfg.trigger == "":
         trig_masks = {"noTrig" : ak.Array([True] * len(akarr))}
 
-    elif histo_cfg.trigger == "etau202223": # hack needed for the 2022+2023 samples combination
-
-        mask = ak.Array([False] * len(akarr))
+    elif histo_cfg.trigger == "mutau":
 
         triggers = {
-            15 : "dummy_name", # not used, but needed to avoid a KeyError
-            16 : "dummy_name", # not used, but needed to avoid a KeyError
-            17 : "dummy_name", # not used, but needed to avoid a KeyError
-            18 : "dummy_name", # not used, but needed to avoid a KeyError
+            22 : "tau_trigmatch_HLT_mu24_ivarmedium_tau25_mediumRNN_tracktwoMVA_probe_03dRAB_L1MU14FCH",
+            23 : "tau_trigmatch_HLT_mu24_ivarmedium_tau25_mediumRNN_tracktwoMVA_probe_03dRAB_L1MU14FCH",
+            24 : "tau_trigmatch_HLT_mu24_ivarmedium_tau25_mediumRNN_tracktwoMVA_probe_L1cTAU20M_03dRAB_L1MU14FCH",
+        }
+        triggers = {k: triggers.get(k, v) for k, v in triggers_run2.items()}
+        trig_masks = {"Trig" : trigger_selection(ttree, akarr, entry_start, entry_stop, sample, logger, triggers)}
+
+    elif histo_cfg.trigger == "etau":
+
+        triggers = {
             22 : "tau_trigmatch_HLT_e26_lhtight_ivarloose_tau25_mediumRNN_tracktwoMVA_probe_03dRAB_L1EM22VHI",
             23 : "tau_trigmatch_HLT_e26_lhtight_ivarloose_tau25_mediumRNN_tracktwoMVA_probe_L1TAU12IM_03dRAB_L1eEM26M",
             24 : "tau_trigmatch_HLT_e26_lhtight_ivarloose_tau25_mediumRNN_tracktwoMVA_probe_L1cTAU20M_03dRAB_L1eEM26M",
         }
+        triggers = {k: triggers.get(k, v) for k, v in triggers_run2.items()}
+        trig_masks = {"Trig" : trigger_selection(ttree, akarr, entry_start, entry_stop, sample, logger, triggers)}
 
-        # Read run number
-        rn_name = n2huff.utils.read_run_number(ttree, akarr, entry_start, entry_stop, sample, logger)
-
-        # Apply the period-dependent trigger selections
-        for per in n2huff.utils.data_periods:
-            m_run  = (akarr[rn_name] >= n2huff.utils.data_periods[per][0]) & (akarr[rn_name] <= n2huff.utils.data_periods[per][1])
-            m_trig = ak.Array([False] * len(akarr))
-            trig = triggers[per]
-            if trig in ttree.keys():
-                logger.debug(f"In fill_histograms(), reading trigger matching information: {trig}")
-                n2huff.utils.read(ttree, akarr, trig, entry_start, entry_stop)
-                m_trig = m_trig | (akarr[trig] == 1)
-            # Combine the masks
-            m_period = m_run & m_trig
-            # The final mask is the OR of all periods
-            mask = mask | m_period
-        trig_masks = {"Trig" : mask}
-
-    elif histo_cfg.trigger == "gammatau202223": # hack needed for the 2022+2023 samples combination
-
-        mask = ak.Array([False] * len(akarr))
+    elif histo_cfg.trigger == "jettau":
 
         triggers = {
-            15 : "dummy_name", # not used, but needed to avoid a KeyError
-            16 : "dummy_name", # not used, but needed to avoid a KeyError
-            17 : "dummy_name", # not used, but needed to avoid a KeyError
-            18 : "dummy_name", # not used, but needed to avoid a KeyError
+            22 : "tau_trigmatch_HLT_tau20_mediumRNN_tracktwoMVA_probe_j420_pf_ftf_preselj225_03dRAB_L1J100",
+            23 : "tau_trigmatch_HLT_tau20_mediumRNN_tracktwoMVA_probe_j420_pf_ftf_preselj225_03dRAB_L1J100",
+            24 : "tau_trigmatch_HLT_tau20_mediumRNN_tracktwoMVA_probe_j420_pf_ftf_preselj225_03dRAB_L1jJ160",
+        }
+        triggers = {k: triggers.get(k, v) for k, v in triggers_run2.items()}
+        trig_masks = {"Trig" : trigger_selection(ttree, akarr, entry_start, entry_stop, sample, logger, triggers)}
+
+    elif histo_cfg.trigger == "gammatau":
+
+        triggers = {
             22 : "tau_trigmatch_HLT_g140_loose_tau20_mediumRNN_tracktwoMVA_probe_03dRAB_L1EM22VHI",
             23 : "tau_trigmatch_HLT_g140_loose_tau20_mediumRNN_tracktwoMVA_probe_03dRAB_L1eEM26M",
             24 : "tau_trigmatch_HLT_g140_loose_tau20_mediumRNN_tracktwoMVA_probe_L1eTAU12_03dRAB_L1eEM26M",
         }
-
-        # Read run number
-        rn_name = n2huff.utils.read_run_number(ttree, akarr, entry_start, entry_stop, sample, logger)
-
-        # Apply the period-dependent trigger selections
-        for per in n2huff.utils.data_periods:
-            m_run  = (akarr[rn_name] >= n2huff.utils.data_periods[per][0]) & (akarr[rn_name] <= n2huff.utils.data_periods[per][1])
-            m_trig = ak.Array([False] * len(akarr))
-            trig = triggers[per]
-            if trig in ttree.keys():
-                logger.debug(f"In fill_histograms(), reading trigger matching information: {trig}")
-                n2huff.utils.read(ttree, akarr, trig, entry_start, entry_stop)
-                m_trig = m_trig | (akarr[trig] == 1)
-            # Combine the masks
-            m_period = m_run & m_trig
-            # The final mask is the OR of all periods
-            mask = mask | m_period
-        trig_masks = {"Trig" : mask}
+        triggers = {k: triggers.get(k, v) for k, v in triggers_run2.items()}
+        trig_masks = {"Trig" : trigger_selection(ttree, akarr, entry_start, entry_stop, sample, logger, triggers)}
 
     else:
         n2huff.utils.read(ttree, akarr, histo_cfg.trigger, entry_start, entry_stop)
