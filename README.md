@@ -266,9 +266,14 @@ The histogram module needs to contain a function to create and fill the histogra
 The function needs to have the following parameters in this order:
 
   - `ttree` and `akarr`: same as above,
+
   - `mask`: boolean mask returned by the event selection function,
+
   - `weight`: event weights returned by the weighting function,
-  - `entry_start`, `entry_stop`, `sample`, and `logger`: same as above.
+
+  - `entry_start`, `entry_stop`, `sample`, and `logger`: same as above,
+
+  - `histo_cfg`, `disc_var_cfg`: configuration dictionaries for the histograms and discriminant variables, respectively. These dictionaries are created from the `histo` and `disc_var` sections of the Hydra configuration.
 
 The output of the function is a dictionary with the histogram names as keys and the `hist.Hist` histogram objects as values.
 
