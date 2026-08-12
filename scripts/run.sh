@@ -12,6 +12,8 @@
 # source scripts/run.sh config coarse    # produces qg score    spectra with coarse pt binning
 # source scripts/run.sh config_tw fine   # produces track width spectra with fine   pt binning
 # source scripts/run.sh config_tw coarse # produces track width spectra with coarse pt binning
+#
+# Note: before running this, make sure the output directories contain "qg" or "tw" in their names, depending on the variable you want to produce.
 
 # HISTOGRAM MERGING:
 # ------------------------------
@@ -328,6 +330,42 @@ clo2="general.do_pileup_syst=true"
 
 
 # # ----------------------------------------------
+# # 2015-2018 with trigger matching
+# # ----------------------------------------------
+
+# zmm
+python n2h.py $clo general.region=zmm analysis.selection_function=zmm analysis.weight_function=zmm datasets.module=custom.datasets_trig.2015161718.datasets_zmm_run2 histo.trigger=mutau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/zmm_2015161718_trig_qg_${2}
+# ttbar
+python n2h.py $clo general.region=ttbar analysis.selection_function=ttbar analysis.weight_function=ttbar datasets.module=custom.datasets_trig.2015161718.datasets_ttbar_run2 histo.trigger=etau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/ttbar_2015161718_trig_qg_${2}
+# mjh
+python n2h.py $clo general.region=mjh analysis.selection_function=mjh analysis.weight_function=mj datasets.module=custom.datasets_trig.2015161718.datasets_mj_run2 histo.trigger=jettau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/mjh_2015161718_trig_qg_${2}
+# mjl
+python n2h.py $clo $clo2 general.region=mjl analysis.selection_function=mjl analysis.weight_function=mj datasets.module=custom.datasets_trig.2015161718.datasets_mj_run2 histo.trigger=jettau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/mjl_2015161718_trig_qg_${2}
+# wmunu
+python n2h.py $clo general.region=wmunu analysis.selection_function=wmunu analysis.weight_function=wmunu datasets.module=custom.datasets_trig.2015161718.datasets_wmunu_run2 histo.trigger=mutau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/wmunu_2015161718_trig_qg_${2}
+# wmunu3j
+python n2h.py $clo general.region=wmunu3j analysis.selection_function=wmunu3j analysis.weight_function=wmunu3j datasets.module=custom.datasets_trig.2015161718.datasets_wmunu3j_run2 histo.trigger=mutau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/wmunu3j_2015161718_trig_qg_${2}
+
+# samples for testing
+# zmmall
+python n2h.py $clo general.region=zmmall analysis.selection_function=zmmall analysis.weight_function=zmm datasets.module=custom.datasets_trig.2015161718.datasets_zmm_run2 histo.trigger=mutau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/zmmall_2015161718_trig_qg_${2}
+# gammaall
+python n2h.py $clo general.region=gammaall analysis.selection_function=gammaall analysis.weight_function=gamma datasets.module=custom.datasets_trig.2015161718.datasets_gamma_run2 histo.trigger=gammatau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/gammaall_2015161718_trig_qg_${2}
+# gammah
+python n2h.py $clo general.region=gammah analysis.selection_function=gammah analysis.weight_function=gamma datasets.module=custom.datasets_trig.2015161718.datasets_gamma_run2 histo.trigger=gammatau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/gammah_2015161718_trig_qg_${2}
+
+# pileup uncertainty samples
+# zmml
+python n2h.py $clo $clo2 general.region=zmml analysis.selection_function=zmml analysis.weight_function=zmm datasets.module=custom.datasets_trig.2015161718.datasets_zmm_run2 histo.trigger=mutau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/zmml_2015161718_trig_qg_${2}
+# ttbarl
+python n2h.py $clo $clo2 general.region=ttbarl analysis.selection_function=ttbarl analysis.weight_function=ttbar datasets.module=custom.datasets_trig.2015161718.datasets_ttbar_run2 histo.trigger=etau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/ttbarl_2015161718_trig_qg_${2}
+# wmunul
+python n2h.py $clo $clo2 general.region=wmunul analysis.selection_function=wmunul analysis.weight_function=wmunu datasets.module=custom.datasets_trig.2015161718.datasets_wmunu_run2 histo.trigger=mutau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/wmunul_2015161718_trig_qg_${2}
+# gammal
+python n2h.py $clo $clo2 general.region=gammal analysis.selection_function=gammal analysis.weight_function=gamma datasets.module=custom.datasets_trig.2015161718.datasets_gamma_run2 histo.trigger=gammatau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/gammal_2015161718_trig_qg_${2}
+
+
+# # ----------------------------------------------
 # # 2022-2023 with trigger matching
 # # ----------------------------------------------
 
@@ -363,37 +401,37 @@ clo2="general.do_pileup_syst=true"
 # python n2h.py $clo $clo2 general.region=gammal analysis.selection_function=gammal analysis.weight_function=gamma datasets.module=custom.datasets_trig.202223.datasets_gamma_run3 histo.trigger=gammatau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/gammal_202223_trig_qg_${2}
 
 
-# ----------------------------------------------
-# 2022-2024 with trigger matching
-# ----------------------------------------------
+# # ----------------------------------------------
+# # 2022-2024 with trigger matching
+# # ----------------------------------------------
 
-# zmm
-python n2h.py $clo general.region=zmm analysis.selection_function=zmm analysis.weight_function=zmm datasets.module=custom.datasets_trig.20222324.datasets_zmm_run3 histo.trigger=mutau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/zmm_20222324_trig_qg_${2}
-# ttbar
-python n2h.py $clo general.region=ttbar analysis.selection_function=ttbar analysis.weight_function=ttbar datasets.module=custom.datasets_trig.20222324.datasets_ttbar_run3 histo.trigger=etau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/ttbar_20222324_trig_qg_${2}
-# mjh
-python n2h.py $clo general.region=mjh analysis.selection_function=mjh analysis.weight_function=mj datasets.module=custom.datasets_trig.20222324.datasets_mj_run3 histo.trigger=jettau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/mjh_20222324_trig_qg_${2}
-# mjl
-python n2h.py $clo $clo2 general.region=mjl analysis.selection_function=mjl analysis.weight_function=mj datasets.module=custom.datasets_trig.20222324.datasets_mj_run3 histo.trigger=jettau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/mjl_20222324_trig_qg_${2}
-# wmunu
-python n2h.py $clo general.region=wmunu analysis.selection_function=wmunu analysis.weight_function=wmunu datasets.module=custom.datasets_trig.20222324.datasets_wmunu_run3 histo.trigger=mutau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/wmunu_20222324_trig_qg_${2}
-# wmunu3j
-python n2h.py $clo general.region=wmunu3j analysis.selection_function=wmunu3j analysis.weight_function=wmunu3j datasets.module=custom.datasets_trig.20222324.datasets_wmunu3j_run3 histo.trigger=mutau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/wmunu3j_20222324_trig_qg_${2}
+# # zmm
+# python n2h.py $clo general.region=zmm analysis.selection_function=zmm analysis.weight_function=zmm datasets.module=custom.datasets_trig.20222324.datasets_zmm_run3 histo.trigger=mutau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/zmm_20222324_trig_qg_${2}
+# # ttbar
+# python n2h.py $clo general.region=ttbar analysis.selection_function=ttbar analysis.weight_function=ttbar datasets.module=custom.datasets_trig.20222324.datasets_ttbar_run3 histo.trigger=etau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/ttbar_20222324_trig_qg_${2}
+# # mjh
+# python n2h.py $clo general.region=mjh analysis.selection_function=mjh analysis.weight_function=mj datasets.module=custom.datasets_trig.20222324.datasets_mj_run3 histo.trigger=jettau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/mjh_20222324_trig_qg_${2}
+# # mjl
+# python n2h.py $clo $clo2 general.region=mjl analysis.selection_function=mjl analysis.weight_function=mj datasets.module=custom.datasets_trig.20222324.datasets_mj_run3 histo.trigger=jettau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/mjl_20222324_trig_qg_${2}
+# # wmunu
+# python n2h.py $clo general.region=wmunu analysis.selection_function=wmunu analysis.weight_function=wmunu datasets.module=custom.datasets_trig.20222324.datasets_wmunu_run3 histo.trigger=mutau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/wmunu_20222324_trig_qg_${2}
+# # wmunu3j
+# python n2h.py $clo general.region=wmunu3j analysis.selection_function=wmunu3j analysis.weight_function=wmunu3j datasets.module=custom.datasets_trig.20222324.datasets_wmunu3j_run3 histo.trigger=mutau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/wmunu3j_20222324_trig_qg_${2}
 
-# samples for testing
-# zmmall
-python n2h.py $clo general.region=zmmall analysis.selection_function=zmmall analysis.weight_function=zmm datasets.module=custom.datasets_trig.20222324.datasets_zmm_run3 histo.trigger=mutau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/zmmall_20222324_trig_qg_${2}
-# gammaall
-python n2h.py $clo general.region=gammaall analysis.selection_function=gammaall analysis.weight_function=gamma datasets.module=custom.datasets_trig.20222324.datasets_gamma_run3 histo.trigger=gammatau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/gammaall_20222324_trig_qg_${2}
-# gammah
-python n2h.py $clo general.region=gammah analysis.selection_function=gammah analysis.weight_function=gamma datasets.module=custom.datasets_trig.20222324.datasets_gamma_run3 histo.trigger=gammatau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/gammah_20222324_trig_qg_${2}
+# # samples for testing
+# # zmmall
+# python n2h.py $clo general.region=zmmall analysis.selection_function=zmmall analysis.weight_function=zmm datasets.module=custom.datasets_trig.20222324.datasets_zmm_run3 histo.trigger=mutau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/zmmall_20222324_trig_qg_${2}
+# # gammaall
+# python n2h.py $clo general.region=gammaall analysis.selection_function=gammaall analysis.weight_function=gamma datasets.module=custom.datasets_trig.20222324.datasets_gamma_run3 histo.trigger=gammatau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/gammaall_20222324_trig_qg_${2}
+# # gammah
+# python n2h.py $clo general.region=gammah analysis.selection_function=gammah analysis.weight_function=gamma datasets.module=custom.datasets_trig.20222324.datasets_gamma_run3 histo.trigger=gammatau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/gammah_20222324_trig_qg_${2}
 
-# pileup uncertainty samples
-# zmml
-python n2h.py $clo $clo2 general.region=zmml analysis.selection_function=zmml analysis.weight_function=zmm datasets.module=custom.datasets_trig.20222324.datasets_zmm_run3 histo.trigger=mutau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/zmml_20222324_trig_qg_${2}
-# ttbarl
-python n2h.py $clo $clo2 general.region=ttbarl analysis.selection_function=ttbarl analysis.weight_function=ttbar datasets.module=custom.datasets_trig.20222324.datasets_ttbar_run3 histo.trigger=etau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/ttbarl_20222324_trig_qg_${2}
-# wmunul
-python n2h.py $clo $clo2 general.region=wmunul analysis.selection_function=wmunul analysis.weight_function=wmunu datasets.module=custom.datasets_trig.20222324.datasets_wmunu_run3 histo.trigger=mutau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/wmunul_20222324_trig_qg_${2}
-# gammal
-python n2h.py $clo $clo2 general.region=gammal analysis.selection_function=gammal analysis.weight_function=gamma datasets.module=custom.datasets_trig.20222324.datasets_gamma_run3 histo.trigger=gammatau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/gammal_20222324_trig_qg_${2}
+# # pileup uncertainty samples
+# # zmml
+# python n2h.py $clo $clo2 general.region=zmml analysis.selection_function=zmml analysis.weight_function=zmm datasets.module=custom.datasets_trig.20222324.datasets_zmm_run3 histo.trigger=mutau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/zmml_20222324_trig_qg_${2}
+# # ttbarl
+# python n2h.py $clo $clo2 general.region=ttbarl analysis.selection_function=ttbarl analysis.weight_function=ttbar datasets.module=custom.datasets_trig.20222324.datasets_ttbar_run3 histo.trigger=etau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/ttbarl_20222324_trig_qg_${2}
+# # wmunul
+# python n2h.py $clo $clo2 general.region=wmunul analysis.selection_function=wmunul analysis.weight_function=wmunu datasets.module=custom.datasets_trig.20222324.datasets_wmunu_run3 histo.trigger=mutau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/wmunul_20222324_trig_qg_${2}
+# # gammal
+# python n2h.py $clo $clo2 general.region=gammal analysis.selection_function=gammal analysis.weight_function=gamma datasets.module=custom.datasets_trig.20222324.datasets_gamma_run3 histo.trigger=gammatau general.run_dir=/scratch/ucjf-atlas/plesv6am/n2huff/gammal_20222324_trig_qg_${2}

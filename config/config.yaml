@@ -50,12 +50,12 @@ submit:
     max_jobs: 1
   slurm:
     command: "sbatch"
-    partition: "ucjf"
+    partition: "ffa-preempt"
     ntasks: 1
     cpus_per_task: 1
     mem: "4G"
     time: "01:00:00"
-    n_running_jobs: 10
+    n_running_jobs: 9999
   htcondor:
     universe: "vanilla"
     should_transfer_files: "YES"

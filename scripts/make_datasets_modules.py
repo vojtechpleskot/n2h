@@ -65,6 +65,7 @@
 # opts="-ilj --run2 -i gamma_il.txt gamma.txt mj.txt ttbar_20260206.txt wmunu_il.txt wmunu.txt zmm_20260206.txt data_nikolai.txt mj_gta307.txt -r2rt ${d}/scripts/dsids/realtau_run2.txt --remove_duplicates"
 # python ${d}/scripts/make_datasets_modules.py $opts -o 2018 -r2r r13145 r14861 -r2d data18_13TeV -t
 # python ${d}/scripts/make_datasets_modules.py $opts -o 20151617 -r2r r13167 r14859 r13144 r14860 -r2d data15_13TeV data16_13TeV data17_13TeV -t
+# python ${d}/scripts/make_datasets_modules.py $opts -o 2015161718 -r2r r13167 r14859 r13144 r14860 r13145 r14861 -r2d data15_13TeV data16_13TeV data17_13TeV data18_13TeV -t
 
 import argparse
 import inspect

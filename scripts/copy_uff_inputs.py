@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-PERIODS = ["run2", "run3", "20151617", "2018", "2022", "2023", "2024", "202223", "20222324"]
+PERIODS = ["run2", "run3", "20151617", "2018", "2022", "2023", "2024", "202223", "20222324", "2015161718"]
 PROCESSES = [
     "gammaall",
     "gammah",
