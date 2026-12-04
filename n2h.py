@@ -196,7 +196,6 @@ def main(cfg) -> None:
         f(cfg = getattr(cfg.submit, cfg.submit.scheduler), jobs = jobs)
 
 
-
     # ---------------------------------------------------------------
     # Merge histograms corresponding to each dataset.
     # ---------------------------------------------------------------
@@ -254,6 +253,7 @@ def main(cfg) -> None:
 
                     # Retrieve the sum of weights before skimming for the input file.
                     sum_of_weights_before_skimming += get_sum_of_weights_before_skimming(input_file)
+                    logger.debug(f"        sum of weights before skimming for {input_file}: {get_sum_of_weights_before_skimming(input_file)}")
 
                     # ...and for each output histogram file corresponding to the input file.
                     for output_file in output_files[sample][dataset][input_file]:

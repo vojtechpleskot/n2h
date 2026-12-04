@@ -72,10 +72,10 @@ def run_job(
         logger.info(f"Keys in the file {file}: {f.keys()}")
         ttree = f[ttree_name]
 
-        # print the branches of the ttree
-        logger.info(f"Branches in the ttree {ttree_name}:")
-        for key in sorted(ttree.keys()):
-            logger.info(f"    {key}")
+        # # print the branches of the ttree
+        # logger.info(f"Branches in the ttree {ttree_name}:")
+        # for key in sorted(ttree.keys()):
+        #     logger.info(f"    {key}")
         
         # Variable to be read from the ttree
         variables = [disc_var_cfg.name]

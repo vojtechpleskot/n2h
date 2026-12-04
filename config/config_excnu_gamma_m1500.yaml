@@ -1,0 +1,24 @@
+# Excited neutrino m* = 1500 GeV, SR selection of arXiv:2511.17310.
+# Submit:  python n2h.py --config-name config_excnu_gamma_m1500
+# Merge:   python n2h.py --config-name config_excnu_gamma_m1500 hydra.run.dir=<outputs dir of the submission>
+defaults:
+  - config_excnu_gamma
+  - _self_
+
+general:
+  name    : "eng_m1500"
+  run_dir : "/scratch/ucjf-atlas/plesv6am/excnu_gamma/data10_m1500/histos"
+
+analysis:
+  selection_module   : custom.excnu_gamma.selection_paper
+  selection_function : excnu_gamma_paper
+  weight_module      : custom.excnu_gamma.weights_paper
+  weight_function    : excnu_gamma_paper
+  xs_weight_function : xs_weight
+
+datasets:
+  module : "custom.excnu_gamma.datasets_m1500"
+
+submit:
+  slurm:
+    partition: "ucjf"

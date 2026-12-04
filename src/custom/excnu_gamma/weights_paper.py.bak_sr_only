@@ -1,0 +1,20 @@
+"""Event weights for selection_paper.py.
+  trigger efficiency 0.95 and photon ID/isolation efficiency 0.80 (paper Sec. 3; same as weights.py),
+  2018 HCAL-hole jet veto: events with such a jet survive only in 2017 data -> weight L2017 / (L2017 + L2018).
+"""
+import awkward as ak
+import numpy as np
+
+L2017, L2018 = 41.5, 59.8
+
+
+def xs_weight(ttree, akarr, entry_start, entry_stop, sample, logger):
+    return ak.Array(np.ones(len(akarr)))
+
+
+def excnu_gamma_paper(ttree, akarr, entry_start, entry_stop, sample, logger):
+    w = np.full(len(akarr), 0.95 * 0.80)
+    hole = ak.to_numpy(ak.fill_none(akarr["hcal_hole_jet"], False))
+    w[hole] *= L2017 / (L2017 + L2018)
+    logger.info(f"weights_paper: {hole.sum()} events with a jet in the 2018 HCAL hole")
+    return ak.Array(w)

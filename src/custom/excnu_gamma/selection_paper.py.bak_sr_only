@@ -1,0 +1,56 @@
+"""Signal-region selection of CMS EXO mono-photon, arXiv:2511.17310 (Table 1 and Sec. 3), on Delphes CMS output.
+
+Differences w.r.t. selection.py (used for the m* = 2 TeV sample in data9):
+  * pTmiss > 200 GeV is applied (it is commented out in selection.py),
+  * the lepton veto uses Delta R(lepton, photon) > 0.5 as in the paper (selection.py uses Delta phi),
+  * the jets in the 2018 HCAL hole (-1.57 < phi < -0.87, -3.0 < eta < -1.3, pT > 30 GeV) are flagged in
+    akarr["hcal_hole_jet"]; the veto is applied as a weight in weights_paper.py (only the 2018 data have it).
+Photon ID/isolation, halo and trigger efficiencies cannot be emulated in Delphes and are applied as weights.
+"""
+import awkward as ak
+import vector
+from n2huff.utils import read
+
+vector.register_awkward()
+
+
+def _collection(ttree, akarr, name, entry_start, entry_stop, extra=("PT", "Eta", "Phi")):
+    for v in extra:
+        read(ttree, akarr, f"{name}/{name}.{v}", entry_start, entry_stop)
+    return {v: akarr[f"{name}/{name}.{v}"] for v in extra}
+
+
+def excnu_gamma_paper(ttree, akarr, entry_start, entry_stop, sample, logger):
+    logger.info("In excnu_gamma_paper (arXiv:2511.17310 SR selection)")
+    mask = ak.Array([True] * len(akarr))
+
+    m = _collection(ttree, akarr, "MissingET", entry_start, entry_stop, ("MET", "Phi"))
+    met = ak.zip({"pt": m["MET"][:, 0], "phi": m["Phi"][:, 0]}, with_name="Momentum2D")
+    mask = mask & (met.pt > 200.)
+
+    p = _collection(ttree, akarr, "Photon", entry_start, entry_stop, ("PT", "Eta", "Phi", "E"))
+    photons = ak.zip({"pt": p["PT"], "eta": p["Eta"], "phi": p["Phi"], "energy": p["E"]}, with_name="Momentum4D")
+    sel = photons[(photons.pt > 225.) & (abs(photons.eta) < 1.44)]
+    leading_photon = ak.firsts(sel[ak.argmax(sel.pt, axis=1, keepdims=True)])
+    mask = mask & ~ak.is_none(leading_photon)
+    akarr["leading_photon"] = leading_photon
+
+    mask = mask & ak.fill_none(leading_photon.pt / met.pt < 1.4, False)
+    mask = mask & ak.fill_none(abs(leading_photon.deltaphi(met)) > 0.5, False)
+
+    j = _collection(ttree, akarr, "Jet", entry_start, entry_stop, ("PT", "Eta", "Phi", "Mass"))
+    jets = ak.zip({"pt": j["PT"], "eta": j["Eta"], "phi": j["Phi"], "mass": j["Mass"]}, with_name="Momentum4D")
+    jets = jets[(jets.pt > 30.) & (abs(jets.eta) < 5.)]
+    lead4 = jets[ak.argsort(jets.pt, axis=1, ascending=False)][:, :4]
+    mask = mask & ak.fill_none(ak.all(abs(lead4.deltaphi(met)) > 0.5, axis=1), True)
+    akarr["hcal_hole_jet"] = ak.any((jets.phi > -1.57) & (jets.phi < -0.87) & (jets.eta > -3.0) & (jets.eta < -1.3), axis=1)
+
+    for lep in ("Electron", "Muon"):
+        l = _collection(ttree, akarr, lep, entry_start, entry_stop)
+        leps = ak.zip({"pt": l["PT"], "eta": l["Eta"], "phi": l["Phi"], "mass": ak.zeros_like(l["PT"])},
+                      with_name="Momentum4D")
+        veto = ak.any((leps.pt > 10.) & (leps.deltaR(leading_photon) > 0.5), axis=1)
+        mask = mask & ~ak.fill_none(veto, True)
+
+    logger.info(f"excnu_gamma_paper: {ak.sum(mask)} of {len(mask)} events pass")
+    return mask

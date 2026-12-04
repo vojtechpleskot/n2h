@@ -1,0 +1,56 @@
+"""Event weights for selection_paper.py (arXiv:2511.17310). Weight function names match the selection functions.
+
+All regions (the CRs use the same single-photon trigger and photon selection as the SR, paper Table 2):
+  trigger efficiency 0.95 and photon ID/isolation efficiency 0.80 (paper Sec. 3; same as weights.py),
+  2018 HCAL-hole jet veto: events with such a jet survive only in 2017 data -> weight L2017 / (L2017 + L2018).
+Control regions, in addition: the leading lepton must pass the Tight ID (subleading in the dilepton CRs: Loose).
+  Delphes applies one generic lepton efficiency (CMS card: electrons 0.95 for |eta| < 1.5, 0.85 up to 2.5;
+  muons 0.95), taken as the Loose efficiency. The Tight ID is applied as the ratio TIGHT_OVER_LOOSE per Tight
+  lepton. The paper does not quote these efficiencies; the defaults are typical CMS Run 2 values for cut-based IDs
+  (electron Tight ~70% vs Loose ~90%; muon Tight ~96% vs Loose ~99.5%). Edit TIGHT_OVER_LOOSE to change them.
+  The data/simulation correction factors rho deviate from unity by a few percent only (Sec. 5.1) and are not applied.
+"""
+import awkward as ak
+import numpy as np
+
+L2017, L2018 = 41.5, 59.8
+EFF_TRIGGER, EFF_PHOTON_ID = 0.95, 0.80
+TIGHT_OVER_LOOSE = {"Electron": 0.70 / 0.90, "Muon": 0.96 / 0.995}
+
+
+def xs_weight(ttree, akarr, entry_start, entry_stop, sample, logger):
+    return ak.Array(np.ones(len(akarr)))
+
+
+def _common(akarr, logger):
+    w = np.full(len(akarr), EFF_TRIGGER * EFF_PHOTON_ID)
+    hole = ak.to_numpy(ak.fill_none(akarr["hcal_hole_jet"], False))
+    w[hole] *= L2017 / (L2017 + L2018)
+    logger.info(f"weights_paper: {hole.sum()} events with a jet in the 2018 HCAL hole")
+    return w
+
+
+def excnu_gamma_paper(ttree, akarr, entry_start, entry_stop, sample, logger):
+    return ak.Array(_common(akarr, logger))
+
+
+def _control_region(akarr, logger, flavour):
+    w = _common(akarr, logger) * TIGHT_OVER_LOOSE[flavour]  # one Tight lepton in every CR
+    logger.info(f"weights_paper: Tight {flavour.lower()} ID factor {TIGHT_OVER_LOOSE[flavour]:.3f}")
+    return ak.Array(w)
+
+
+def excnu_gamma_cr_1e(ttree, akarr, entry_start, entry_stop, sample, logger):
+    return _control_region(akarr, logger, "Electron")
+
+
+def excnu_gamma_cr_1mu(ttree, akarr, entry_start, entry_stop, sample, logger):
+    return _control_region(akarr, logger, "Muon")
+
+
+def excnu_gamma_cr_2e(ttree, akarr, entry_start, entry_stop, sample, logger):
+    return _control_region(akarr, logger, "Electron")
+
+
+def excnu_gamma_cr_2mu(ttree, akarr, entry_start, entry_stop, sample, logger):
+    return _control_region(akarr, logger, "Muon")
