@@ -1,7 +1,7 @@
-# n2huff
+# n2h
 
-This tool reads NTuples and creates histograms needed as input for the `ufftools` package.
-The meaning of the name `n2huff` is "NTuples to Histograms UFF".
+This tool reads NTuples and creates histograms.
+The meaning of the name `n2h` is "NTuples to Histograms".
 
 # Installation
 
@@ -26,21 +26,21 @@ pyenv install ${version}
 
 Clone the repository and navigate to the directory:
 ```bash
-folder="/eos/user/${USER:0:1}/${USER}/uff/"
+folder="/eos/user/${USER:0:1}/${USER}/ana/"
 ```
 **Note:** You can change the variable `folder` to your preferred location.
 However, it is recommended to use an EOS folder on CERN `lxplus`, as the output of the textual fit jobs output can be large, and EOS provides a reliable storage solution.
 On a machine different from CERN `lxplus`, do e.g.:
 ```bash
-folder="/home/${USER}/uff/"
+folder="/home/${USER}/ana/"
 ```
 
 Consequently:
 ```bash
 mkdir -p ${folder}
 cd ${folder}
-git clone https://gitlab.cern.ch/atlas-perf-tau/faketau/n2huff.git
-cd n2huff
+git clone https://github.com/vojtechpleskot/n2h.git
+cd n2h
 ```
 
 ## Python virtual environment
@@ -70,7 +70,7 @@ pip install -e .
 ## Test run
 
 ```bash
-cd "/eos/user/${USER:0:1}/${USER}/uff/n2huff" # or whatever path you used for the n2huff package
+cd "/eos/user/${USER:0:1}/${USER}/ana/n2h" # or whatever path you used for the n2h package
 python n2h.py --config-name config_test
 ```
 **Note:** You might take config_test.yaml as a starting point for your own configuration file, see [Configuration](#configuration).
@@ -80,13 +80,13 @@ python n2h.py --config-name config_test
 
 Just activate the virtual environment:
 ```bash
-cd "/eos/user/${USER:0:1}/${USER}/uff/n2huff" # or whatever path you used for the n2huff package
+cd "/eos/user/${USER:0:1}/${USER}/ana/n2h" # or whatever path you used for the n2h package
 source venv/bin/activate
 ```
 
 ## Test submission to HTCondor from `lxplus`
 
-`n2huff` supports submission of the jobs to HTCondor.
+`n2h` supports submission of the jobs to HTCondor.
 If you do it from `lxplus`, then it is highly recommended to do it from an EOS folder, as the textual output of the jobs can be large.
 Before running the fit, you need to do:
 ```bash
@@ -117,7 +117,7 @@ The only thing the user needs to provide are the NTuples.
 
 # Configuration
 
-The `n2huff` package uses a combination of two approaches to the configuration:
+The `n2h` package uses a combination of two approaches to the configuration:
 
  - The [Hydra](https://hydra.cc/) library for configuration management.
 
@@ -140,8 +140,8 @@ python n2h.py --config-name config_user
 
 ## Configuration priority order
 
-The default configuration is defined in the `n2huff.configuration` module and `config/config.yaml`.
-The YAML file `config/config.yaml` has higher priority than the default values defined in the `n2huff.configuration` module.
+The default configuration is defined in the `n2h.configuration` module and `config/config.yaml`.
+The YAML file `config/config.yaml` has higher priority than the default values defined in the `n2h.configuration` module.
 The configuration can also be modified by the user in their own configuration file and/or in the command line.
 The following priority order is applied (from highest to lowest):
 
@@ -151,7 +151,7 @@ The following priority order is applied (from highest to lowest):
 
 3. Default configuration file (`config/config.yaml`),
 
-4. Default values defined in the `n2huff.configuration` module (lowest priority).
+4. Default values defined in the `n2h.configuration` module (lowest priority).
 
 ## Writting your own configuration file
 
@@ -192,11 +192,11 @@ The configuration is divided into several sections, each with its own parameters
 
 - `log`: Parameters related to the logging of the job.
 
-The `hydra` configuration implemented in `n2huff` uses `dataclasses` to define this structure.
-Each section has a corresponding `dataclass` defined in the `n2huff/configuration.py` file.
-You will find the details of each `dataclass` and its parameters in the docstrings of the `n2huff/configuration.py` file.
-Each parameter defined in `n2huff/configuration.py` can be overwritten in the YAML configuration file or in the command line, as described above.
-The default values of the parameters set in `n2huff/configuration.py` have the lowest priority.
+The `hydra` configuration implemented in `n2h` uses `dataclasses` to define this structure.
+Each section has a corresponding `dataclass` defined in the `n2h/configuration.py` file.
+You will find the details of each `dataclass` and its parameters in the docstrings of the `n2h/configuration.py` file.
+Each parameter defined in `n2h/configuration.py` can be overwritten in the YAML configuration file or in the command line, as described above.
+The default values of the parameters set in `n2h/configuration.py` have the lowest priority.
 
 ## Main parameters
 
@@ -204,7 +204,7 @@ This section describes the main parameters that you will likely need to change i
 
 - `general.run_dir`: Directory where the output histograms will be saved. If set to an empty string, a timestamped folder created in the `outputs/` directory will be used. Each job creates one subfolder in the `run_dir`. When `n2h.py` is rerun, it first checks which subfolders contain the output histograms, and skips those jobs.
 
-- `general.max_size`: Maximum size (in bytes) of the input file chunk to be processed by each job. If the total size of the input file exceeds this value, multiple jobs will be created. Note that `n2huff` can only process single files or chunks of files and there is no option to run a job on several files.
+- `general.max_size`: Maximum size (in bytes) of the input file chunk to be processed by each job. If the total size of the input file exceeds this value, multiple jobs will be created. Note that `n2h` can only process single files or chunks of files and there is no option to run a job on several files.
 
 - `analysis.selection_module`: Name of the user-defined module containing the event selection function.
 
@@ -231,7 +231,7 @@ This section describes the main parameters that you will likely need to change i
 # User-defined python modules
 
 The user needs to provide several python modules with functions to select and weight events, create and fill histograms, and provide the input datasets.
-These operations are too specific to be implemented in a general way in the `n2huff` package, so the user needs to implement them in their own modules.
+These operations are too specific to be implemented in a general way in the `n2h` package, so the user needs to implement them in their own modules.
 It is advisable to create the modules in the `custom` package.
 The modules can have any name, but the names need to be specified in the Hydra-based configuration.
 
@@ -293,41 +293,4 @@ The datasets module needs to contain the following:
 
  - Function `get_sum_of_weights_before_skimming(file: str) -> float` that takes as input the path of a single input NTuple file and returns the sum of weights before skimming for that file. This function is called when merging the histograms after all jobs have finished.
 
-# NTuples to use
-
-NTuples for the preparation of the histograms are stored in the `eos` directory `/eos/atlas/atlascerngroupdisk/perf-tau/FakeTau/uff_ntuples_20260131`.
-There is about 600 GB there.
-NTuples for all the regions, and periods are stored there.
-The complete list of the datasets is in the file `src/custom/datasets_list_20260121.txt`.
-The file is also stored in the `eos` directory mentioned above.
-One needs to filter the list to prepare a list of datasets corresponding to the region, and period of interest.
-The script `scripts/make_datasets_modules.py` can be used for this purpose.
-See the options and the documentation in the script for more details.
-The naming structure of the datasets is described below.
-
-## Regions
-
-In each dataset name, the region is indicated by the substring `gtaXXX`, where `XXX` is a unique number for each region:
-
-| Region | gta code |
-|---|---|
-| Zmumu | gta233 |
-| Gamma | gta235 |
-| Wmunu | gta236 |
-| ttbar | gta237 |
-| MJ | gta238 |
-
-## Periods
-
-Data: the year is indicated by the substring `dataX_YTeV`, where `X` is the year and `Y` is the center-of-mass energy (e.g. `data2015_13TeV`, `data2022_13p6TeV`).
-
-MC: the script `scripts/make_datasets_modules.py` uses the rtag information to filter the MC datasets for each data taking year.
-
-| Period | Data identifier | r-tag | Luminosity (pb⁻¹) |
-|---|---|---|---|
-| 2015+2016 | data15_13TeV, data16_13TeV | r13167, r14859 | 36646.74 |
-| 2017 | data17_13TeV | r13144, r14860 | 44630.6 |
-| 2018 | data18_13TeV | r13145, r14861 | 58791.6 |
-| 2022 | data22_13p6TeV | r14622, r15540 | 26328.8 |
-| 2023 | data23_13p6TeV | r14799, r15224, r15530 | 25204.3 |
-| 2024 | data24_13p6TeV | r16083 | 109400.0 |
+ - The cross-section weight function `xs(dataset: str) -> float` that returns the cross-section for a given dataset. This function can be as simple as returning a constant value if you happen to have the same cross-section for all datasets. However, it's current implementation in `n2huff/src/custom/excnu_gamma/datasets.py` is more complex, as it reads the cross-section from a log file generated by the `qgpy` package (this assumes the datasets were generated using `qgpy`).
