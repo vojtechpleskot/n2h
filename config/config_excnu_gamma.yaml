@@ -8,7 +8,7 @@ log:
 general:
   name                 : "eng"
   region               : "sr"
-  run_dir              : "/scratch/ucjf-atlas/plesv6am/excnu_gamma/data9/histos"
+  run_dir              : "/scratch/ucjf-atlas/plesv6am/excnu_gamma/data142/histos"
   erase_existing       : false
   copy_output_on_exit  : false
   max_size             : "0.5G"

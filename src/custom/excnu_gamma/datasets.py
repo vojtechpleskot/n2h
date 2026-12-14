@@ -3,7 +3,7 @@ from glob import glob
 import uproot
 from typing import List
 
-main_dir = "/scratch/ucjf-atlas/plesv6am/excnu_gamma/data9/"
+main_dir = "/scratch/ucjf-atlas/plesv6am/excnu_gamma/data142/"
 
 def get_sum_of_weights_before_skimming(file: str) -> float:
     output = 0.
@@ -22,7 +22,18 @@ def get_files(main_dir: str, ds_list: List[str]) -> dict[str, List[str]]:
     return files
 
 def xs(dataset: str) -> float:
-    return 3.119e-3 # pb
+    # return 3.119e-3 # pb
+    return _xs_pb()
+
+def _xs_pb():
+    v = []
+    for fn in glob(f"{main_dir}/slice0_*/generate_metadata.txt"):
+        for line in open(fn):
+            if line.startswith("XS [mb]"):
+                v.append(float(line.split(":")[1]))
+    print(f"XS [pb] = {1e9 * sum(v) / len(v) if v else float('nan')}")
+    return 1e9 * sum(v) / len(v) if v else float("nan")
+
 
 lumi = {
     # 'slice0_0': 41500.0,
